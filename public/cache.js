@@ -1,9 +1,10 @@
+import {scoped} from './cloud.js'
 // Independent databases let the quiz cache evolve without upgrading the song library.
 export function objectCache(name,storeName){
  let db
  return async function access(op,...args){
    db??=new Promise((ok,fail)=>{
-     const request=indexedDB.open(name,1)
+     const request=indexedDB.open(scoped(name),1)
      request.onupgradeneeded=()=>request.result.createObjectStore(storeName,{keyPath:'id'})
      request.onsuccess=()=>ok(request.result)
      request.onerror=()=>fail(request.error)

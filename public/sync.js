@@ -1,3 +1,4 @@
+import {scoped,cloud} from './cloud.js'
 import {chatPrefix,receiveThread} from './chat.js'
 import {cardPrefix,invalidateCard} from './study-card.js'
 import {viewPrefix} from './card-history.js'
@@ -5,13 +6,16 @@ import {viewPrefix} from './card-history.js'
 const settings=['kana','zh','voice','font','follow','autoCard','mastery']
 const lists={groups:g=>g.id,words:w=>w.key,missed:q=>q.key,grammar:g=>g.key,likes:v=>v,marked:v=>v}
 const extra={chat:chatPrefix,card:cardPrefix,viewed:viewPrefix}
-const metadata='lyricflow.sync.v1'
+const metadata=scoped('lyricflow.sync.v1')
 const token=(type,key)=>type+':'+key
 const split=id=>[id.slice(0,id.indexOf(':')),id.slice(id.indexOf(':')+1)]
 const headers={'X-LyricFlow':'1'}
 const endpoint='/api/sync'
 const audioUrl=hash=>endpoint+'/audio/'+hash
-const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+// Postgres JSONB returns object fields in a different order.
+const same=(a,b)=>a===b||!!a&&!!b&&typeof a==='object'&&typeof b==='object'&&
+ Array.isArray(a)===Array.isArray(b)&&Object.keys(a).length===Object.keys(b).length&&
+ Object.keys(a).every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]))
 
 export function preferenceRecords(prefs){
  const items=new Map()
@@ -41,6 +45,8 @@ function readJSON(name){
 async function putAudio(file){
  if(file.size>256*1024*1024)throw Error('音频超过本机同步的 256 MB 上限')
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('')
+ const audio={hash,name:file.name||'audio',type:file.type,lastModified:file.lastModified}
+ if(cloud){await cloud.upload(hash,file);return audio}
  const url=audioUrl(hash)
  const check=await fetch(url,{method:'HEAD',headers,cache:'no-store'})
  if(!check.ok){
@@ -48,7 +54,7 @@ async function putAudio(file){
    const write=await fetch(url,{method:'PUT',headers,body:file})
    if(!write.ok)throw Error('本机音频写入失败')
  }
- return {hash,name:file.name||'audio',type:file.type,lastModified:file.lastModified}
+ return audio
 }
 async function packSong(song){
  if(!song)return null
@@ -64,7 +70,7 @@ async function unpackSong(record,old){
    const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
    if(hash===audio.hash)return {...song,file:old.file}
  }
- const response=await fetch(audioUrl(audio.hash),{headers})
+ const response=cloud?await cloud.read(audio.hash):await fetch(audioUrl(audio.hash),{headers})
  if(!response.ok)throw Error('读取共享音频失败')
  const file=new File([await response.blob()],audio.name,{type:audio.type,lastModified:audio.lastModified})
  return {...song,file}
@@ -113,6 +119,7 @@ export function connectLibrary({prefs,songs,db,changed,busy,status}){
  }
  async function exchange(){
    if(running)return
+   if(cloud&&document.hidden&&!pending.size)return
    if(busy()&&!pending.size){schedule(1800);return}
    running=true
    try{
@@ -120,7 +127,7 @@ export function connectLibrary({prefs,songs,db,changed,busy,status}){
      const changes=[]
      for(const [id,task] of batch)changes.push(await changeFor(id,task))
      const sent=new Map(changes.map(c=>[token(c.type,c.key),c]))
-     const response=await fetch(endpoint,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({store,cursor,changes})})
+     const response=cloud?await cloud.exchange(cursor,changes):await fetch(endpoint,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({store,cursor,changes})})
      if(!response.ok)throw Error('同步服务不可用')
      const data=await response.json()
      if(data.reset){store=data.store;cursor=0;versions.clear();seed();return}
@@ -168,7 +175,7 @@ export function connectLibrary({prefs,songs,db,changed,busy,status}){
      failed=true
    }finally{
      running=false
-     schedule(failed?6500:pending.size?80:2500)
+     schedule(failed?6500:pending.size?80:cloud?20000:2500)
    }
  }
  for(const id of saved.pending||[])queue(id,!versions.has(id))

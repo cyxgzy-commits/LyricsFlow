@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "buildCommand": "node scripts/check-insea.mjs",
   "outputDirectory": "public",
   "functions": {
     "api/*.js": {

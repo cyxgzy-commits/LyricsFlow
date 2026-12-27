@@ -1,8 +1,9 @@
+import {scoped} from './cloud.js'
 import {cardFor,cardPrefix,cardTerm,enrichWord} from './study-card.js'
 
 // A view keeps the learning context, independently of the song and of explicit bookmarks.
 // The longer dictionary response is already stored once per exact Japanese lookup.
-export const viewPrefix='lyricflow.viewed.v1.'
+export const viewPrefix=scoped('lyricflow.viewed.v1.')
 export const viewId=e=>JSON.stringify([e.lang,e.songId,e.word.text,e.word.reading||''])
 export function rememberView(entry,storage=localStorage){
  const key=viewId(entry)

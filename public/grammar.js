@@ -1,3 +1,4 @@
+import {apiFetch} from './cloud.js'
 import {objectCache} from './cache.js'
 import {rawLine} from './course.js'
 import {isEnglishText} from './meanings.js'
@@ -40,7 +41,7 @@ export function grammarBatches(source,results){
 }
 
 async function requestGrammar(lyrics,signal){
- const response=await fetch('/api/grammar',{method:'POST',signal,
+ const response=await apiFetch('/api/grammar',{method:'POST',signal,
    headers:{'Content-Type':'application/json'},body:JSON.stringify({lyrics})})
  const body=await response.json().catch(()=>null)
  if(!response.ok||!Array.isArray(body?.lines))throw Error(body?.error||'没有收到有效的语法解析。')

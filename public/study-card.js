@@ -1,3 +1,4 @@
+import {scoped} from './cloud.js'
 import {requestJapanese} from './translation.js'
 
 // The workflow returns Markdown rather than a fixed card schema. Keep unknown sections as safe text.
@@ -165,7 +166,7 @@ export function parseStudyCard({zh,studyCard='',schema=1}){
 }
 
 // A cache entry contains only the requested word's response, never a full conversation.
-export const cardPrefix='lyricflow.ja.card.v1.'
+export const cardPrefix=scoped('lyricflow.ja.card.v1.')
 const key=text=>cardPrefix+text
 const records=new Map(),pending=new Map()
 export function invalidateCard(text){records.delete(text)}

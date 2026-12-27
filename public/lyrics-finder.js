@@ -1,3 +1,4 @@
+import {apiFetch} from './cloud.js'
 import {parseLyrics,lyricRows,lyricOffset,lyricLimit,asLrc} from './learning.js'
 import {isRomanized} from './translation.js'
 import {waitingCard} from './waiting.js'
@@ -12,7 +13,7 @@ export function searchInput(title,artist,hint,duration){
 export async function requestLyrics(title,artist,hint,duration,signal){
  const body=searchInput(title,artist,hint,duration)
  if(body.description.length>3000)throw Error('歌手、描述和时长合计最多 3000 字，请缩短歌曲描述。')
- const response=await fetch('/api/lyrics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal})
+ const response=await apiFetch('/api/lyrics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal})
  const out=await response.json()
  if(!response.ok||out.error)throw Error(out.error||'未能获取歌词，请稍后重试。')
  return out

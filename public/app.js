@@ -1,3 +1,4 @@
+import {scoped,cloud} from './cloud.js'
 import {paths} from './icons.js'
 import {waitingCard,waitingInline} from './waiting.js'
 import {readingTip, pronunciation, contextualWord, mountTutor} from './tutor.js'
@@ -33,7 +34,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const icon=(k,size=20,fill=false)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg>'
 const btn=(act,label,ic,size=20,attrs='',fill=false)=>'<button class="round" data-act="'+act+'" title="'+esc(label)+'" aria-label="'+esc(label)+'" '+attrs+'>'+icon(ic,size,fill)+'</button>'
 const fmt=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':')
-const dbName='lyricflow.1'
+const dbName=scoped('lyricflow.1')
 const prefs={active:demoId,lang:'ja',kana:true,zh:true,follow:true,voice:true,autoCard:true,font:1,volume:.65,words:[],missed:[],likes:[],marked:[],positions:{},...JSON.parse(localStorage.getItem(dbName)||'{}')}
 prefs.grammar??=[]
 prefs.mastery??=masteryTarget
@@ -1026,6 +1027,7 @@ async function saveLesson({old,file,duration,title,lang,artist,lyrics,ai,signal,
  else if(estimated&&file)toast('已按时长分配歌词，可在播放器中校准')
 }
 function audioLength(file){
+ if(cloud&&file?.size>50*1024*1024)return Promise.reject(Error("云端同步支持最大 50 MB 的音频，请选择较小的文件。"))
  return new Promise((ok,fail)=>{
    const audio=new Audio(),local=typeof file!=='string',url=local?URL.createObjectURL(file):file
    const release=()=>{if(local)URL.revokeObjectURL(url)}
@@ -1074,7 +1076,7 @@ function confirmRemoval(chosen){
  const ids=targets.map(s=>s.id)
  const titles=targets.map(s=>'<li><strong lang="'+esc(s.lang)+'">'+esc(s.title)+'</strong><small>'+esc(s.artist)+'</small></li>').join('')
  openDialog('remove','删除歌曲',
-   '<p>确定从'+(sharing?'本机曲库和已同步的浏览器':'此浏览器')+'中删除以下 '+ids.length+' 首歌曲？</p>'+
+   '<p>确定从'+(cloud?'云端曲库和已同步的设备':sharing?'本机曲库和已同步的浏览器':'此浏览器')+'中删除以下 '+ids.length+' 首歌曲？</p>'+
    '<ul class="remove-titles">'+titles+'</ul>'+
    '<p class="remove-note">已查看的词卡和追问记录保留在<b>「生词本 → 看过的词卡」</b>。原始音频文件、收藏的单词和错题也会保留。</p>'+
    (chosen.length>targets.length?'<p class="small">已跳过内置示例。</p>':'')+
@@ -1129,12 +1131,13 @@ async function action(el){
  case 'voice':if(modal.open)close();prefs.voice=!prefs.voice;save();if(!prefs.voice)stopVoice();else if(isPlaying())say(rawLine(song.lines[idx]));renderPlayer();toast(prefs.voice?'已开启逐句朗读':'已关闭逐句朗读');break
  case 'font':menu('歌词字号',[['小',.87],['标准',1],['大',1.2],['特大',1.4]].map(([t,n])=>['set-font','type',t,n,n===prefs.font]));break
  case 'set-font':prefs.font=Number(id);save();close();renderStudy();break
+ case 'signout':cloud?.logout().finally(()=>location.reload());break
  case 'prefs':{
    const limits=Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'"'+(prefs.mastery===i+1?' selected':'')+'>答对 '+(i+1)+' 次</option>').join('')
    openDialog('prefs','学习偏好','<div class="settings">'+switcher('kana','汉字标注假名')+switcher('zh','显示中文翻译')+switcher('follow','播放时自动跟随')+
      '<button class="toggle" data-act="font">歌词字号<span>'+({.87:'小',1:'标准',1.2:'大',1.4:'特大'})[prefs.font]+icon('chevron-right',16)+'</span></button>'+
      '<div class="mastery-setting"><span>随堂练习掌握条件<small>跨歌曲累计，下轮生效</small></span><select aria-label="随堂练习掌握条件">'+limits+'</select></div>'+
-     (translateJa?switcher('autoCard','打开详解时自动发送当前日语词给 InSea 补全词卡'):'')+'</div><p class="small">'+(sharing?'本机曲库会自动同步不同浏览器中的歌曲、分组、学习进度、生词、错题和追问记录。':'当前仅保存在此浏览器中。')+'</p>')
+     (translateJa?switcher('autoCard','打开详解时自动发送当前日语词给 InSea 补全词卡'):'')+'</div><p class="small">'+(cloud?'云端自动同步歌曲、词卡和学习记录。此设备会保留账号专属缓存。':sharing?'本机曲库会自动同步不同浏览器中的歌曲、分组、学习进度、生词、错题和追问记录。':'当前仅保存在此浏览器中。')+'</p>'+(cloud?'<button class="soft" data-act="signout">退出登录</button>':''))
    $('.mastery-setting select',modal).onchange=e=>{prefs.mastery=Number(e.target.value);save()}
    break
  }
@@ -1291,7 +1294,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'&&page==='study'){e.preventDefault();isPlaying()?pause():play()}
 })
 const featuresReady=fetch('/api/features').then(r=>r.json()).then(features=>{
- sharing=features.sync===true
+ sharing=features.sync===true||!!cloud
  advanced=features.enabled
  lyricsEnabled=features.lyrics===true
  youtubeEnabled=features.youtube===true
@@ -1354,14 +1357,14 @@ async function bindLocal(existing,media){
  if(!existing.file)prefs.positions[existing.id]=0
  return updated
 }
-const syncLabel=()=>!sharing?'仅此浏览器':syncState==='offline'?'等待重新连接':syncState==='ready'?'本机自动同步':'正在同步…'
+const syncLabel=()=>!sharing?'仅此浏览器':syncState==='offline'?'等待重新连接':syncState==='ready'?(cloud?'云端自动同步':'本机自动同步'):'正在同步…'
 function updateSyncState(state){
  if(state==='conflict'){toast('两端同时编辑，已保留本地编辑副本');return}
  syncState=state
  if(state==='ready'&&page==='study'&&tab==='lyrics'&&translateJa&&song.lang==='ja'&&prefs.zh&&song.lines.some(needsChinese)&&!autoAttempted.has(song))renderStudy()
  const label=$('.lib-sync',collection)
  if(label)label.textContent=syncLabel()
- if(state==='offline')toast('暂未连接到本机曲库，将自动重试')
+ if(state==='offline')toast(cloud?'云端同步暂时中断，已保存在此设备，将自动重试':'暂未连接到本机曲库，将自动重试')
 }
 function applyLibraryChanges(incoming,updates){
  if(updates.has('grammar')&&session?.mode==='quiz'){

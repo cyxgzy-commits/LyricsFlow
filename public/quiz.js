@@ -1,3 +1,4 @@
+import {apiFetch} from './cloud.js'
 import {rawLine,wordsFor} from './course.js'
 import {isEnglishText} from './meanings.js'
 import {cardFor,cardTerm,enrichWord} from './study-card.js'
@@ -72,7 +73,7 @@ export async function requestQuiz(song,prefs,signal){
  const analyses=await cachedGrammar(song).catch(()=>[])
  const context=quizContext(song,prefs.words,viewedCards('ja',[song],prefs.words),turnsFor,analyses)
  if(!context)return {questions:[],message:'这首歌暂无适合出题的日语内容。'}
- const response=await fetch('/api/quiz',{method:'POST',signal,headers:{'Content-Type':'application/json'},
+ const response=await apiFetch('/api/quiz',{method:'POST',signal,headers:{'Content-Type':'application/json'},
    body:JSON.stringify({song_id:song.id,context,...quizProgress(prefs.grammar,prefs.mastery)})})
  const result=await response.json()
  if(!response.ok||!Array.isArray(result.questions))throw Error(result.error||'出题失败，请重试。')

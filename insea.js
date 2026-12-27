@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs'
 
 const endpoint='https://ai.insea.io/api/chatflows/31856/run?stream=false'
 
-const lyricsEndpoint='https://ai.insea.io/api/workflows/31857/run/dev'
+const lyricsEndpoint='https://ai.insea.io/api/workflows/31857/run'
 const translationEndpoint='https://ai.insea.io/api/workflows/31858/run/dev'
 const quizEndpoint='https://ai.insea.io/api/workflows/31860/run/dev'
 const grammarEndpoint='https://ai.insea.io/api/workflows/31861/run'

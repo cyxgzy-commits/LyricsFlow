@@ -43,10 +43,10 @@
     const retry=startup.querySelector('button')
     retry.onclick=()=>location.reload()
     const timeout=setTimeout(()=>{retry.hidden=false},12000)
-    import('./app.js').catch(error=>{
+    import('./cloud.js').then(m=>m.startCloud()).then(()=>import('./app.js')).catch(error=>{
       clearTimeout(timeout)
       console.error(error)
-      startup.querySelector('p').textContent='未能加载学习页，请确认本地服务正在运行。'
+      startup.querySelector('p').textContent='未能加载学习页，请检查网络后重试。'
       retry.hidden=false
     })
   </script>

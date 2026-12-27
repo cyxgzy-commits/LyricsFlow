@@ -1,3 +1,4 @@
+import {apiFetch} from './cloud.js'
 import {rawLine} from './course.js'
 import {isEnglishText} from './meanings.js'
 
@@ -24,7 +25,7 @@ export function needsChinese(line){
  return !isEnglishText(text)&&/[\p{L}\p{N}]/u.test(text)
 }
 export async function requestJapanese(phrase,signal){
- const response=await fetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},
+ const response=await apiFetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},
    signal,body:JSON.stringify({lang:'ja',phrase})})
  const result=await response.json()
  if(!response.ok||!result.zh?.trim())throw Error(result.error||'未收到译文，请重试。')

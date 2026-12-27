@@ -1,5 +1,6 @@
+import {apiFetch,scoped} from './cloud.js'
 const sessions=new Map()
-export const chatPrefix='lyricflow.tutor.v1.'
+export const chatPrefix=scoped('lyricflow.tutor.v1.')
 // Use the displayed word, not its lemma. Different inflections can prompt different questions.
 export const threadId=entry=>'card:'+JSON.stringify([entry.lang,entry.word.text])
 const validTurn=h=>typeof h?.question==='string'&&typeof h.answer==='string'
@@ -76,7 +77,7 @@ export function priorTurns(history,parentId){
 }
 
 async function askOnline(lang,context,question,history){
- const response=await fetch('/api/tutor',{
+ const response=await apiFetch('/api/tutor',{
    method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({lang,context,question,history}),
    signal:AbortSignal.timeout(95000)

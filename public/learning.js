@@ -1,7 +1,8 @@
+import {apiFetch} from './cloud.js'
 import { wordInfo, rawLine, demo, useful} from './course.js'
 import {isEnglishText} from './meanings.js'
 const getJSON=async(route,body)=>{
- const r=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ const r=await apiFetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
  if(!r.ok)throw Error('语言服务暂时不可用')
  return r.json()
 }
