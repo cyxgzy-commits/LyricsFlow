@@ -327,15 +327,15 @@ function renderPlayer(){
  const h=Array.from({length:56},(_,i)=>Math.round(8+26*Math.abs(Math.sin(.31*i+.58)*.51+Math.sin(i*2.04)*.28+Math.sin(i*.11)*.29)))
  const bars=h.map(v=>'<i style="height:'+v+'px"></i>').join('')
  player.innerHTML='<div class="album">'+art(song)+'</div>'+
- '<div class="meta"><div><h1 lang="'+song.lang+'">'+esc(song.title)+'</h1><p>'+esc(song.artist)+(isDemo()?'<span class="level">N4</span>':!realAudio()?'<span class="level">'+(prefs.voice?'逐句朗读':'自动翻页')+'</span>':song.estimated?'<span class="level">时间待校准</span>':'')+'</p></div>'+
- (!isDemo()&&realAudio()?btn('sync','歌词对齐','timer',19,'data-mobile-align'):'')+
+ '<div class="meta"><div><h1 lang="'+song.lang+'">'+esc(song.title)+'</h1><p>'+esc(song.artist)+(isDemo()?'<span class="level">N4</span>':!realAudio()?'<span class="level">'+(prefs.voice?'逐句朗读':'自动翻页')+'</span>':song.audioOnly?'<span class="level">仅音频</span>':song.estimated?'<span class="level">时间待校准</span>':'')+'</p></div>'+
+ (!song.audioOnly&&!isDemo()&&realAudio()?btn('sync','歌词对齐','timer',19,'data-mobile-align'):'')+
  btn('heart',liked?'取消喜欢':'喜欢歌曲','heart',22,'aria-pressed="'+liked+'"',liked)+btn('more','歌曲选项','ellipsis',22)+'</div>'+
  '<div class="progress"><div class="timeline"><div class="bars">'+bars+'</div><div class="bars color">'+bars+'</div><input type="range" aria-label="播放进度" id="seek" min="0" max="'+song.duration+'" value="0" step="0.01"></div><div class="times"><span id="elapsed"></span><span id="duration"></span></div></div>'+
  '<div class="controls"><button class="speed" title="播放速度" data-act="speed">'+rate.toFixed(rate%1?2:1).replace(/([.][0-9])0$/,"$1")+'×</button>'+
- btn('prev','上一句','skip-back',23,'',true)+'<button class="play" data-act="play"></button>'+btn('next','下一句','skip-forward',23,'',true)+
- btn('repeat',['顺序播放，点击开启单句循环','单句循环中，点击开启单曲循环','单曲循环中，点击关闭'][repeat],repeat===1?'repeat-1':'repeat',21,'aria-pressed="'+!!repeat+'"')+'</div>'+
+ btn('prev',song.audioOnly?'后退 10 秒':'上一句','skip-back',23,'',true)+'<button class="play" data-act="play"></button>'+btn('next',song.audioOnly?'前进 10 秒':'下一句','skip-forward',23,'',true)+
+ btn('repeat',[song.audioOnly?'顺序播放，点击开启单曲循环':'顺序播放，点击开启单句循环','单句循环中，点击开启单曲循环','单曲循环中，点击关闭'][repeat],repeat===1?'repeat-1':'repeat',21,'aria-pressed="'+!!repeat+'"')+'</div>'+
  '<div class="player-foot"><button data-act="library">'+icon('list-music',19)+'切换歌曲</button>'+
- (!realAudio()?'<button data-act="attach" class="attach">'+icon('file-audio-2',17)+'添加音频</button>':isDemo()?'<button class="voice" aria-pressed="'+prefs.voice+'" data-act="voice">'+icon('speech',17)+'跟读</button>':'<button data-act="sync" title="歌词对齐">'+icon('timer',17)+'歌词对齐</button>')+
+ (!realAudio()?'<button data-act="attach" class="attach">'+icon('file-audio-2',17)+'添加音频</button>':isDemo()?'<button class="voice" aria-pressed="'+prefs.voice+'" data-act="voice">'+icon('speech',17)+'跟读</button>':song.audioOnly?'<button data-act="edit">'+icon('captions',17)+'补充歌词</button>':'<button data-act="sync" title="歌词对齐">'+icon('timer',17)+'歌词对齐</button>')+
  '<label class="volume">'+btn('mute','静音或恢复音量',prefs.volume?'volume-2':'volume-x',18)+'<input id="volume" type="range" min="0" max="1" step=".01" value="'+prefs.volume+'" aria-label="音量" style="--volume:'+prefs.volume*100+'%"></label></div>'
  playState();sync()
 }
@@ -361,12 +361,12 @@ function renderStudy(){
  const previous=list&&list.dataset.song===song.id?{
    scrollTop:list.scrollTop,opened:new Set($$('details[open]',list).map(d=>d.dataset.pos))
  }:null
- study.innerHTML='<div class="tabs">'+buttons(tabs,tab,'tab')+'</div><div class="body '+tab+'"></div>'
- const content=$('.body')
  if(song.audioOnly){
-   content.innerHTML='<div class="empty"><p>这首歌只有音频。添加歌词后即可开始学习。</p><button class="soft" data-act="edit">添加歌词</button></div>'
+   study.innerHTML='<div class="empty audio-empty">'+icon('file-audio-2',32)+'<p>这首歌只有音频。添加歌词后即可开始学习。</p><button class="soft" data-act="edit">添加歌词</button></div>'
    return
  }
+ study.innerHTML='<div class="tabs">'+buttons(tabs,tab,'tab')+'</div><div class="body '+tab+'"></div>'
+ const content=$('.body')
  if(tab==='lyrics'){
    const missing=translateJa&&song.lang==='ja'&&song.lines.some(needsChinese)
    if(missing&&prefs.zh)autoTranslate(song)
@@ -1114,9 +1114,9 @@ async function action(el){
  case 'jump':tab='lyrics';renderStudy();seek(song.lines[i].time);play();break
  case 'line':highlightWord(null);seek(song.lines[i].time);break
  case 'play':isPlaying()?pause():play();break
- case 'prev':case 'next':seek(song.lines[Math.max(0,Math.min(song.lines.length-1,idx+(act==='next'?1:-1)))].time);break
+ case 'prev':case 'next':seek(song.audioOnly?position()+(act==='next'?10:-10):song.lines[Math.max(0,Math.min(song.lines.length-1,idx+(act==='next'?1:-1)))].time);break
  case 'heart':toggle(prefs.likes,song.id);save();renderPlayer();toast(prefs.likes.includes(song.id)?'已加入喜欢的歌曲':'已取消喜欢');break
- case 'repeat':repeat=(repeat+1)%3;renderPlayer();toast(['顺序播放','单句循环','单曲循环'][repeat]);break
+ case 'repeat':repeat=song.audioOnly?(repeat?0:2):(repeat+1)%3;renderPlayer();toast(['顺序播放','单句循环','单曲循环'][repeat]);break
  case 'speed':menu('播放速度',[.5,.75,1,1.25,1.5,2].map(n=>['set-speed','timer',n+'×',n,n===rate]));break
  case 'set-speed':{
    const t=position();rate=+id;track.playbackRate=rate;seek(t);renderPlayer();close();break
@@ -1143,7 +1143,7 @@ async function action(el){
    if(scriptOnly())items.push(['attach','file-audio-2','添加音频'])
    if(!isDemo())items.push(['edit','pencil','编辑歌曲与歌词'])
    if(translateJa&&song.lang==='ja'&&song.lines.some(needsChinese))items.push(['fill-ja','languages','补全中文翻译'])
-   if(!isDemo()&&realAudio())items.push(['sync','timer','歌词对齐'])
+   if(!song.audioOnly&&!isDemo()&&realAudio())items.push(['sync','timer','歌词对齐'])
    if(isDemo()&&!songs.some(s=>s.nightArt))items.push(['yoasobi','plus','导入《夜に駆ける》'])
    items.push(['download','download',untimed()?'导出双语歌词 TXT':'导出双语 LRC'])
    if(!isDemo())items.push(['remove','trash-2','删除歌曲'])

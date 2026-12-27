@@ -89,7 +89,7 @@ export function showLibrary(root,{songs,song,demoId,confirmRemoval,prefs,art,esc
      return '<div class="lib-row"><label><input type="checkbox" data-row="'+i+'" aria-label="选择《'+esc(s.title)+'》"></label>'+
        '<button data-act="song" data-id="'+esc(s.id)+'" class="lib-open">'+
        '<span class="lib-art">'+art(s)+'</span><span class="lib-meta"><strong lang="'+esc(s.lang)+'">'+esc(s.title)+'</strong>'+
-       '<small>'+esc(s.artist)+' · '+esc(languages[s.lang].name)+' · '+s.lines.length+' 句</small>'+
+       '<small>'+esc(s.artist)+' · '+esc(languages[s.lang].name)+' · '+(s.audioOnly?'仅音频':s.lines.length+' 句')+'</small>'+
        (tags?'<span class="lib-tags">'+tags+'</span>':'')+'</span>'+
        (prefs.likes.includes(s.id)?icon('heart',16,true):'')+
        (s===song?'<span class="lib-current">'+icon('audio-lines',18)+'<span>学习中</span></span>':'')+

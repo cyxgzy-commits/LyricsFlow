@@ -9,6 +9,8 @@
  --played:#f7b63a
 }
 body{font-family:var(--ui)}
+.empty.audio-empty{min-height:0;overflow:auto;padding:16px;color:var(--light)}
+.audio-empty>svg{color:var(--aqua)}
 #release{font:12px/20px var(--ui);letter-spacing:.02em;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
 @media(min-width:801px) and (min-height:521px),(min-width:801px) and (pointer:fine){
  #release{margin-top:calc(4px - var(--pad));line-height:max(24px,calc(var(--pad) - 4px))}
