@@ -23,13 +23,16 @@ grant execute on function public.lyricflow_allowed() to authenticated;
 
 create table if not exists public.lyricflow_records (
   user_id uuid not null references auth.users(id) on delete cascade,
-  kind text not null check (kind in ('song','words','groups','missed','grammar','likes','marked','positions','setting','chat','card','viewed')),
+  kind text not null,
   item_key text not null check (length(item_key) between 1 and 4000),
   payload jsonb,
   revision bigint generated always as identity,
   updated_at timestamptz not null default now(),
   primary key (user_id,kind,item_key)
 );
+alter table public.lyricflow_records drop constraint if exists lyricflow_records_kind_check;
+alter table public.lyricflow_records add constraint lyricflow_records_kind_check
+  check (kind in ('song','words','groups','missed','grammar','likes','marked','positions','setting','chat','card','viewed','analysis','quiz'));
 create index if not exists lyricflow_by_revision on public.lyricflow_records(user_id,revision);
 alter table public.lyricflow_records enable row level security;
 revoke all on public.lyricflow_records from public, anon, authenticated;

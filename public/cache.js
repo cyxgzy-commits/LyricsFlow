@@ -1,4 +1,4 @@
-import {scoped} from './cloud.js'
+import {cloud,scoped} from './cloud.js'
 // Independent databases let the quiz cache evolve without upgrading the song library.
 export function objectCache(name,storeName){
  let db
@@ -18,5 +18,23 @@ export function objectCache(name,storeName){
      tx.oncomplete=()=>ok(req?.result)
      tx.onabort=()=>fail(tx.error)
    })
+ }
+}
+
+// Only user-side writes enter the outgoing queue. A downloaded record should
+// update IndexedDB without looking like a new edit on this device.
+export const lessonCaches={
+ analysis:objectCache('lyricflow-grammar','analyses'),
+ quiz:objectCache('lyricflow-quizzes','rounds')
+}
+export function lessonCache(type){
+ const store=lessonCaches[type]
+ return async (op,value)=>{
+   const result=await store(op,value)
+   if(cloud&&(op==='put'||op==='delete')){
+     const key=op==='put'?value.id:value
+     window.dispatchEvent(new CustomEvent('library-change',{detail:{type,key}}))
+   }
+   return result
  }
 }

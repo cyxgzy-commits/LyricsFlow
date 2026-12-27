@@ -20,9 +20,24 @@
 
 静态目录为 `public`，同源接口入口为 `api/[action].js`。[Vercel 配置](vercel.json)包含 Kuromoji 词典和函数超时设置。无需在云端启动常驻服务器。详见 [Node.js Functions](https://vercel.com/docs/functions/runtimes/node-js) 和 [Functions 配置](https://vercel.com/docs/project-configuration/vercel-json#functions)。
 
-公开分享前，请给带令牌的项目设置访问保护或在接口前增加身份验证和限流。当前接口没有账号系统，令牌虽保留在服务端，能访问站点的人仍可消耗工作流额度。
+## Supabase 私人曲库
 
-网页版支持浏览器导入音频和 LRC、查词、练习和时间轴编辑。个人歌曲和学习记录按浏览器与站点隔离。Windows 便携转换包、本机目录、SQLite 曲库同步和离线语音引擎只在本机使用。Git 中包含相应的适配代码和安装说明，不包含个人资料、密钥、离线运行时或第三方压缩包。
+1. 在 Supabase 创建项目，在 SQL Editor 执行 [supabase/lyricsflow.sql](supabase/lyricsflow.sql)。它会创建权限表、按账号隔离的学习记录、同步函数和私有音频桶。
+2. 前往 Authentication → Users → Add user → Create new user，输入自己的邮箱和新密码，选择 Auto Confirm User。只为自己控制的邮箱勾选这个选项。建议在 Authentication 中关闭公开注册。
+3. 在 SQL Editor 单独执行下列语句，将示例邮箱换成上一步使用的邮箱。不要把实际邮箱写进仓库。
+
+```sql
+insert into lyricflow_private.members(email)
+values (lower(trim('you@example.com')))
+on conflict do nothing;
+```
+
+4. 在 Vercel 项目的 Production 环境设置 `SUPABASE_URL` 和 `SUPABASE_PUBLISHABLE_KEY`，重新部署。前者为项目 HTTPS 地址，后者以 `sb_publishable_` 开头。无需 service role、数据库密码或 Supabase secret key。浏览器仅接收项目地址和发布密钥。五项 InSea 密钥留在服务端，线上调用前会再向 Supabase 确认当前用户在名单内。
+5. 登录同一个正式域名，导入有权使用的音频和歌词。在歌曲列表确认云端同步状态，再用手机登录同一账号验证。可在学习偏好中退出登录。退出登录后设备仍保留账号隔离的缓存，建议在个人设备使用。
+
+私有桶 `lyricflow-audio` 按用户 ID 和文件摘要存储，每个文件最大 50 MB。数据库里的 `lyricflow_records` 保存歌曲信息、歌词、对齐时间、语法解析、随堂题目、词卡、追问、分组、学习进度和错题等。删除歌曲会同步删除曲库记录，保留词卡、追问和音频对象。首次在新设备同步时会下载曲库音频，请注意移动数据用量。桌面曲库和其他站点的旧缓存不会自动上传。
+
+本机仍可使用 Windows 便携转换包、本机目录、SQLite 曲库同步和离线语音引擎。线上可从设备导入音频和 LRC，无需这些本机依赖。首次配置后可以手动运行 `node --env-file=.env scripts/check-insea.mjs`，它会分别向五个工作流发送测试材料并使用相应额度。常规构建和单元测试不运行这项联网检查。
 
 ## InSea 日语语法解析
 
@@ -114,7 +129,7 @@ python -m pip install --target .voice -r requirements-voice.txt
 
 带时间轴的结果会填入空白歌词框。已有歌词、版本时长相差超过 3 秒或只有纯文本时，需确认后才填入。末句超出音频长度时请换一个版本。填入只修改草稿，点「开始学习」或「保存修改」才会写入本机课程。先导入歌词、后添加音频时会沿用已保存的 LRC。
 
-搜词使用独立的 `INSEA_LYRICS_TOKEN`，本机可在根目录 `.env` 中配置，重启服务后生效。工作流 31857 当前使用测试端点 `/api/workflows/31857/run/dev`，请求体为顶层 `song_title` 和 `description`。服务端将 `data.outputs.翻译正文` 映射为 `translation`，随歌词、格式、版本提示和来源一起返回。发布前确认已发布的工作流地址并配置环境变量。未设置搜词令牌时仍可粘贴歌词或读取文件。
+搜词使用独立的 `INSEA_LYRICS_TOKEN`，本机可在根目录 `.env` 中配置，重启服务后生效。工作流 31857 使用已发布的端点 `/api/workflows/31857/run`，请求体为顶层 `song_title` 和 `description`。服务端将 `data.outputs.翻译正文` 映射为 `translation`，随歌词、格式、版本提示和来源一起返回。发布前确认已发布的工作流地址并配置环境变量。未设置搜词令牌时仍可粘贴歌词或读取文件。
 
 在「歌曲列表」选择《夜に駆ける》可预填歌名和歌手。选取自己的音频并粘贴歌词，或读取 UTF-8 编码的 LRC、TXT 文件。音频可省略。浏览器播放本地文件，启用本机同步时会将音频副本保存到本机曲库，不发给 InSea。
 
@@ -157,7 +172,7 @@ python -m pip install --target .voice -r requirements-voice.txt
 
 「学习偏好」里的「随堂练习掌握条件」默认是累计答对 3 次，可选 1 到 10 次，下一轮生效。工作流考点按 `knowledge_id` 跨歌曲累计，答错不清零，错题重练答对也计入。每次出题都传 `mastery_threshold`、`progress[].correct_count` 及按当时阈值重算的 `mastered_ids`。调高阈值后，未达到新阈值的考点自动恢复，原次数保留。本地练习的旧语法名称和工作流的考点 ID 分开累计，避免把同一助词的不同用法合并。
 
-「背单词」的六种题型由网页用已有词卡在浏览器内生成和判分，无需调用出题工作流。当前本机曲库同步仅适用于同一台电脑。部署网页后还需接入账号和云端存储，才能在手机与电脑间同步。
+「背单词」的六种题型由网页用已有词卡在浏览器内生成和判分，无需调用出题工作流。当前本机曲库同步仅适用于同一台电脑。部署后可通过上面的 Supabase 私人曲库同步词卡与学习记录。
 
 「错题本」自动收录背单词、填空、默写和随堂练习中的错题。可筛选歌曲和题型，单独重做或重练筛选出的全部题目。重复答错会更新最近的作答和累计次数，答对或标为已掌握后移出。旧版记录没有累计次数，按一次计入。
 
@@ -166,7 +181,7 @@ python -m pip install --target .voice -r requirements-voice.txt
 - 《夏の帰り道》为 12 句原创示范，Sora 是示例署名，N4 是建议难度。演示从第 10 秒开始，后续记忆上次位置。Sound 生成一分钟原创器乐伴奏，日语跟读和点词发音可使用本机或浏览器语音。示范不包含演唱人声。
 - 导入或修改日语歌词时，应用的 `POST /api/readings` 调用本机 Node.js 里的 kuromoji 和随包词典，返回分词、假名、词性和原形。打开「单词表」时，前端按首次出现顺序汇总，过滤助词、助动词和符号，按原形或词面去重。基础中文词义来自已有数据和本地词库。打开单词表本身不会触发 InSea 请求。自动读音、词形和语法模式可能误判，尤其是人名、特殊唱法、口语缩略和不规则变化。
 - 支持[浏览器内置翻译](https://developer.chrome.com/docs/ai/translator-api)时，可在翻译面板选择「本地翻译」。首次使用可能下载语言包。在翻译面板选择 Google 翻译会在新标签页打开并传递选中的文字。
-- 浏览器用 IndexedDB 缓存音频和课程，用 localStorage 缓存学习记录。清除站点数据会丢失尚未同步的内容。「仅此浏览器」模式下，浏览器中保存的是唯一副本。公开部署时默认禁用本机曲库，若要跨设备同步，还需增加登录和按用户隔离的持久存储。
+- 浏览器用 IndexedDB 缓存音频和课程，用 localStorage 缓存学习记录。清除站点数据会丢失尚未同步的内容。「仅此浏览器」模式下，浏览器中保存的是唯一副本。公开部署时禁用本机曲库，通过 Supabase 登录后可在设备间同步。
 - 在 `public/course.js` 维护语言和示范课，在 `public/learning.js` 配置分词、语法和出题规则，在 `public/tutor.js` 维护读音提示、分步语法和常见问题。已支持英语导入和基础练习。新增语种时也要扩展 `server.js` 的语言列表及界面中的旗帜样式。
 
 ## 服务器
@@ -185,7 +200,7 @@ docker build -t lyricflow .
 docker run -d --name lyricflow --restart unless-stopped -p 127.0.0.1:3000:3000 lyricflow
 ```
 
-可选的高级讲解使用兼容 Chat Completions 的 JSON 接口。在进程环境设置 LANGUAGE_API_URL（包含完整路径）、LANGUAGE_MODEL、LANGUAGE_API_KEY 后重启。密钥仅在服务端使用。勾选高级分析后，歌词每五行一批发送给所配置的服务，生成翻译、语法解析和词卡。点「在线翻译」会发送所选文本和所在句。公网启用付费服务前应在反向代理上限制访问和调用频率，应用未内置计费或身份管理。
+可选的高级讲解使用兼容 Chat Completions 的 JSON 接口。在进程环境设置 LANGUAGE_API_URL（包含完整路径）、LANGUAGE_MODEL、LANGUAGE_API_KEY 后重启。密钥仅在服务端使用。勾选高级分析后，歌词每五行一批发送给所配置的服务，生成翻译、语法解析和词卡。点「在线翻译」会发送所选文本和所在句。公网启用付费服务前应在反向代理上限制访问和调用频率，应用未内置计费系统。
 
 ## 素材
 

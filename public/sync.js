@@ -1,4 +1,5 @@
 import {scoped,cloud} from './cloud.js'
+import {lessonCaches} from './cache.js'
 import {chatPrefix,receiveThread} from './chat.js'
 import {cardPrefix,invalidateCard} from './study-card.js'
 import {viewPrefix} from './card-history.js'
@@ -78,7 +79,7 @@ async function unpackSong(record,old){
 
 // Only changed records go over the wire. IndexedDB and localStorage remain a retry cache
 // when the local server is restarted. Never infer a deletion from another browser's empty cache.
-export function connectLibrary({prefs,songs,db,changed,busy,status}){
+export function connectLibrary({prefs,songs,db,changed,busy,status,invalidate}){
  const saved=readJSON(metadata)||{}
  const versions=new Map(saved.versions||[])
  let store=saved.store,cursor=0,snapshot=makeSnapshot(prefs),running=false,timer,failed=false
@@ -114,6 +115,7 @@ export function connectLibrary({prefs,songs,db,changed,busy,status}){
  async function changeFor(id,task){
    const [type,key]=split(id)
    const value=type==='song'?await packSong(await db('get',key)):
+     cloud&&Object.hasOwn(lessonCaches,type)?await lessonCaches[type]('get',key)??null:
      extra[type]?readJSON(extra[type]+key):JSON.parse(snapshot.get(id)??'null')
    return {type,key,value,base:versions.get(id)||0,seed:task.seed,before:task.before}
  }
@@ -126,7 +128,9 @@ export function connectLibrary({prefs,songs,db,changed,busy,status}){
      const batch=new Map([...pending].slice(0,500))
      const changes=[]
      for(const [id,task] of batch)changes.push(await changeFor(id,task))
-     const sent=new Map(changes.map(c=>[token(c.type,c.key),c]))
+     // The wire representation skips undefined fields and fills sparse grammar
+     // results with null. An echo must not abort a batch that's still loading.
+     const sent=new Map((cloud?JSON.parse(JSON.stringify(changes)):changes).map(c=>[token(c.type,c.key),c]))
      const response=cloud?await cloud.exchange(cursor,changes):await fetch(endpoint,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({store,cursor,changes})})
      if(!response.ok)throw Error('同步服务不可用')
      const data=await response.json()
@@ -153,6 +157,10 @@ export function connectLibrary({prefs,songs,db,changed,busy,status}){
          if(song)await db('put',song)
          else await db('delete',key)
          incoming.push({key,song})
+       }else if(cloud&&Object.hasOwn(lessonCaches,type)){
+         if(value)await lessonCaches[type]('put',{...value,id:key})
+         else await lessonCaches[type]('delete',key)
+         invalidate(type,key)
        }else if(extra[type]){
          const name=extra[type]+key
          if(value===null)localStorage.removeItem(name)

@@ -1,4 +1,4 @@
-import {objectCache} from './cache.js'
+import {lessonCache} from './cache.js'
 import {rawLine} from './course.js'
 import {grammarCounts,grammarPoint,questions} from './learning.js'
 import {requestQuiz,quizItems} from './quiz.js'
@@ -17,7 +17,7 @@ export function lyricsChanged(before,after){
 }
 
 export function createQuizRounds({
- store=objectCache('lyricflow-quizzes','rounds'),request=requestQuiz,changed,storageError
+ store=lessonCache('quiz'),request=requestQuiz,changed,storageError
 }){
  const rounds=new Map()
  function save(round){
@@ -25,10 +25,10 @@ export function createQuizRounds({
    const {id,items,index,feedback,score,target}=round
    store('put',{id,items,index,feedback,score,target}).catch(storageError)
  }
- function forget(id){
+ function forget(id,remove=true){
    rounds.get(id)?.request?.abort()
    rounds.delete(id)
-   store('delete',id).catch(storageError)
+   if(remove)store('delete',id).catch(storageError)
  }
  function open(song,prefs,online,action='resume'){
    const previous=rounds.get(song.id)

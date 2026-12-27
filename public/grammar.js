@@ -1,9 +1,9 @@
 import {apiFetch} from './cloud.js'
-import {objectCache} from './cache.js'
+import {lessonCache} from './cache.js'
 import {rawLine} from './course.js'
 import {isEnglishText} from './meanings.js'
 
-const cache=objectCache('lyricflow-grammar','analyses')
+const cache=lessonCache('analysis')
 const original=song=>song.lines.map(rawLine)
 const same=(a,b)=>a?.length===b.length&&b.every((s,i)=>s===a[i])
 const eligible=text=>text.trim()&&!isEnglishText(text)&&!/^[(（]间奏[）)]$/.test(text.trim())
@@ -50,10 +50,10 @@ async function requestGrammar(lyrics,signal){
 
 export function createGrammar({store=cache,request=requestGrammar,changed,storageError}){
  const entries=new Map()
- function forget(id){
+ function forget(id,remove=true){
    entries.get(id)?.job?.abort()
    entries.delete(id)
-   store('delete',id).catch(storageError)
+   if(remove)store('delete',id).catch(storageError)
  }
  function open(song,enabled){
    if(song.lang!=='ja')return null

@@ -57,9 +57,9 @@ const analyses=createGrammar({
  },
  storageError(){toast('语法解析暂时只能保留在当前页面')}
 })
-function forgetLesson(id){
- quizzes.forget(id)
- analyses.forget(id)
+function forgetLesson(id,remove=true){
+ quizzes.forget(id,remove)
+ analyses.forget(id,remove)
 }
 async function database(op,...args){
  const result=await cacheDatabase(op,...args)
@@ -1293,8 +1293,9 @@ document.addEventListener('keydown',e=>{
  if(e.target.matches('[data-w]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click();return}
  if(e.code==='Space'&&page==='study'){e.preventDefault();isPlaying()?pause():play()}
 })
+sharing=!!cloud
 const featuresReady=fetch('/api/features').then(r=>r.json()).then(features=>{
- sharing=features.sync===true||!!cloud
+ sharing=features.sync===true||sharing
  advanced=features.enabled
  lyricsEnabled=features.lyrics===true
  youtubeEnabled=features.youtube===true
@@ -1379,11 +1380,11 @@ function applyLibraryChanges(incoming,updates){
      const index=songs.findIndex(s=>s.id===key)
      if(index<0)songs.push(updated)
      else{
-       if(lyricsChanged(songs[index],updated))forgetLesson(key)
+       if(lyricsChanged(songs[index],updated))forgetLesson(key,!cloud)
        songs[index]=updated
      }
    }else{
-     forgetLesson(key)
+     forgetLesson(key,!cloud)
      songs=songs.filter(s=>s.id!==key)
    }
    if(key===song.id)currentChanged=true
@@ -1436,6 +1437,7 @@ Promise.all([database('getAll'),localLesson(),diskLibrary(),featuresReady]).then
  mount(songs.find(s=>s.id===active)||demo)
  if(sharing){
    mirror=connectLibrary({prefs,songs:()=>songs.filter(s=>s.id!==demoId),db:cacheDatabase,
+     invalidate:(type,key)=>(type==='quiz'?quizzes:analyses).forget(key,false),
      busy:()=>modal.open||!!session||!!document.activeElement?.matches('input[type=search],textarea'),
      changed:applyLibraryChanges,status:updateSyncState})
  }
