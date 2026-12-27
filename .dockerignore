@@ -1,0 +1,13 @@
+*
+!public/
+!public/**
+public/local/
+本机曲库/
+!package.json
+!package-lock.json
+!server.js
+!api-handler.js
+!tokenizer.js
+!local-media.js
+!insea.js
+!youtube-import.js

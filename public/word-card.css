@@ -1,0 +1,180 @@
+/* Study details share one type scale. Keep readings clear of the previous line. */
+dialog.word-card{
+ --card-line:#303960;
+ --card-fill:#1b234b;
+ --focus:#73e0e0;
+ --card-pad:18px;
+ width:min(576px,94vw)
+}
+.word-card .dialog-body{padding-top:21px}
+.word-card .dialog-body rt{font:600 11px/1.25 var(--kana);letter-spacing:.035em;color:#b7c4e1}
+.word-card .focus-term,.word-card .focus-term rt{background:transparent;color:var(--focus)}
+.word-card .round[data-act^="say"]{color:var(--aqua);width:36px;height:36px}
+.word-card .round[data-act^="say"]:hover{color:var(--focus);background:var(--pale)}
+.word-card .say-term{
+ display:block;min-width:0;max-width:100%;text-align:left;white-space:normal;
+ overflow-wrap:anywhere;border-radius:6px
+}
+
+/* Align the reading over the headword. The speaker shares the headword's row. */
+.word-head{flex-wrap:wrap;gap:8px 14px}
+.word-title{
+ display:grid;grid-template-columns:minmax(0,auto) 36px;column-gap:8px;
+ align-items:center;min-width:0;max-width:100%;overflow-wrap:anywhere
+}
+.word-title small{grid-area:1/1;text-align:center;color:var(--aqua);font:600 14px/1.45 var(--kana);letter-spacing:.06em}
+.word-title h2{grid-area:2/1;text-align:center;font-size:32px;line-height:1.4;margin:0}
+.word-title .round{grid-area:2/2}
+.word-head [data-act=save-detail]{white-space:nowrap;margin-left:auto}
+.word-def{display:flex;align-items:center;flex-wrap:wrap;gap:9px 14px;margin-top:12px}
+.word-def:empty{display:none}
+.word-def:has(+.word-section),.word-def:last-child{margin-bottom:16px}
+.enrich:has([role=status][hidden]+button[hidden]){display:none}
+.word-def .tag{margin:0;white-space:normal;color:var(--focus);background:#203b53;font:600 13px/1.5 var(--ui)}
+.base-word{display:inline-flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;min-width:0}
+.base-word [lang=ja]{color:var(--ink);font-size:17px;line-height:1.8}
+.word-def p{width:100%;margin:0;font-size:16px;line-height:1.8;white-space:pre-line}
+
+/* The first line is Japanese, the next is Chinese. Neither has a play action. */
+.word-card :is(.card-example,.usage,.reading-tip,.breakdown){
+ background:var(--card-fill);border:1px solid var(--card-line);border-radius:14px;
+ padding:15px var(--card-pad);overflow-wrap:anywhere
+}
+.word-card :is(.card-example,.reading-tip,.breakdown){margin:16px 0}
+.example-label{font-size:13px;line-height:1.5;letter-spacing:.06em;font-weight:650;color:var(--aqua)}
+.card-example h4{margin:9px 0 0;font-size:19px;line-height:2;line-break:strict}
+.card-example p,.pairing p{color:var(--light);margin:5px 0 0;font:400 15px/1.75 var(--ui)}
+.card-example p:empty{display:none}
+.word-card :is(.breakdown,.reading-tip) h3{color:var(--aqua);font-size:14px}
+.word-card .breakdown b{font-size:18px;line-height:2}
+.word-card .variant em{color:var(--focus);background:#233f58}
+
+/* Keep the tag, word, Chinese meaning and sound control aligned across rows. */
+.relations{margin:0 0 16px}
+.relation{
+ display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1.65fr) 36px;
+ align-items:center;gap:14px;padding:7px 0;min-height:54px;
+ color:var(--light);font-size:15px;line-height:1.6;overflow-wrap:anywhere
+}
+.relation+.relation{border-top:1px solid #293155}
+.relation>b{background:#203b53;color:#83dcde;border-radius:6px;justify-self:start;padding:3px 8px;font-size:13px;font-weight:550}
+.relation>b.opposite{background:#2b3157;color:#c9d0f1}
+.related-word{font-size:18px;line-height:1.95;color:var(--ink);min-width:0}
+
+/* Exactly one divider per boundary, open or closed. */
+.word-section{border-top:1px solid var(--card-line)}
+.word-section>summary{
+ display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer;
+ min-height:52px;font:600 15px/1.6 var(--ui);color:var(--ink)
+}
+.word-section>summary::-webkit-details-marker{display:none}
+.word-section>summary svg:first-child{color:var(--aqua)}
+.word-section>summary svg:last-child{margin-left:auto;color:var(--dim)}
+.word-section[open]>summary svg:last-child{transform:rotate(90deg);color:var(--aqua)}
+.word-section[open]>summary,.word-section>summary:hover{color:var(--focus)}
+.word-section[open]{padding-bottom:16px}
+.word-section>summary:focus-visible{outline:2px solid var(--aqua);outline-offset:-2px;border-radius:6px}
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.inflection,.forms>span{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+ gap:7px;padding:12px 15px;background:var(--card-fill);border-radius:10px;overflow-wrap:anywhere
+}
+.inflection small{font:500 13px/1.45 var(--ui);color:#b5c1e0}
+.inflection .say-term{font-size:18px;line-height:1.95}
+
+/* Phrase, gloss and usage notes precede the quieter bilingual example. */
+.usage+.usage{margin-top:10px}
+.pairing>.say-term,.pairing>strong{font-size:22px;line-height:1.85}
+.pairing>strong{font-family:var(--ui);font-size:18px}
+.pairing>.usage-meaning{font-weight:600;color:var(--ink)}
+.usage-meaning+p{margin-top:3px;font-size:14px;color:#b8c3e0}
+.usage-example{border-left:3px solid #47738c;padding-left:14px;margin:14px 0 1px}
+.usage-example .pairing+.pairing{margin-top:14px}
+.usage-example [lang=ja]{font-size:18px;line-height:2;line-break:strict}
+.usage-example p{margin-top:3px}
+/* A single scroller on compact screens, two independent columns on desktop. */
+.word-card #tutor{border-top:1px solid var(--card-line);padding-top:19px;min-width:0}
+.word-card #tutor h3 svg{color:var(--aqua)}
+.word-card .ask-form input{font-size:15px}
+.chat-empty{display:none}
+.chat-note{margin:0 0 12px;color:var(--dim)}
+.exchange,.pending-turn{font-size:15px;line-height:1.75;overflow-wrap:anywhere}
+.exchange+.exchange,.exchange+.pending-turn{border-top:1px solid var(--line)}
+.exchange summary,.pending-turn{color:var(--ink);font-weight:550;padding:14px 0}
+.exchange summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;outline-offset:-1px}
+.exchange summary::-webkit-details-marker{display:none}
+.exchange summary svg{margin-left:auto;color:var(--muted)}
+.exchange[open]>summary,.exchange.answered summary,.exchange summary:hover{color:var(--focus)}
+.exchange.answered summary:before{content:"";width:7px;height:7px;background:var(--focus);border-radius:50%;flex:none}
+.answer-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.exchange[open]>summary svg{transform:rotate(90deg);color:var(--focus)}
+.answer-detail{padding:14px 16px 6px;border-radius:12px;background:var(--card-fill);margin-bottom:15px}
+.word-card .answers p{white-space:pre-line;color:#dce2f5;font-size:15px;line-height:1.9}
+.exchange code{color:var(--aqua);font:inherit;font-weight:550}
+.exchange strong{font-size:inherit;color:var(--ink)}
+.answer-actions,.reply-preview,.reply-origin{display:flex;align-items:center;gap:8px}
+.reply-origin,.reply-preview{font-size:13px;color:var(--dim);margin-bottom:10px}
+.reply-origin{border-bottom:1px solid var(--card-line);padding-bottom:10px}
+.reply-preview{margin-bottom:7px;border-left:2px solid var(--aqua);padding-left:9px;min-height:30px}
+.reply-preview span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reply-preview button{margin-left:auto;min-width:30px;height:30px}
+.answer-actions{margin-top:9px;flex-wrap:wrap}
+.answer-actions button{min-height:36px;font-size:13px;gap:5px}
+.answer-actions [data-collapse]{margin-left:auto;color:var(--dim)}
+.answer-actions button:hover{color:var(--focus)}
+.chat-error,.chat-warning{color:#f5be90;font-size:13px;line-height:1.6}
+.chat-warning:not(:empty){display:block;margin-top:8px}
+.ask-form{display:flex;flex-direction:row;gap:8px;align-items:center;margin-top:11px}
+.ask-form input{flex:1;min-width:0;margin:0;font-size:14px}
+.ask-form button.primary{padding:0 14px;min-height:42px;flex:none}
+@media(min-width:880px){
+ dialog.word-card[open]{
+   --heading:66px;display:grid;grid-template-columns:53% minmax(0,1fr);grid-template-rows:var(--heading) minmax(0,1fr);
+   width:min(1080px,94vw);height:min(780px,90dvh)
+ }
+ .word-card .dialog-top,.word-card .dialog-body{display:contents}
+ .word-card .dialog-top h2,.word-card #tutor h3{
+   display:flex;align-items:center;margin:0;padding:0 24px;height:var(--heading);flex:none;
+   border-bottom:1px solid var(--card-line);font-size:18px;background:var(--panel)
+ }
+ .word-card .dialog-top h2{grid-area:1/1}
+ .word-card .dialog-top button{grid-area:1/2;justify-self:end;align-self:center;z-index:1;margin-right:14px}
+ .word-card .word-content{grid-area:2/1;padding:21px 24px 24px;min-width:0;overflow-wrap:anywhere}
+ .word-card .word-content,.word-card .answers{
+   min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding:12px
+ }
+ .word-card #tutor{
+   grid-area:1/2/-1/3;display:flex;flex-direction:column;min-height:0;
+   border:0;border-left:1px solid var(--card-line);padding:0;background:#111735
+ }
+ .word-card #tutor h3{padding-right:62px}
+ .word-card .answers{flex:1;padding:6px 22px 14px}
+ .word-card .composer{padding:16px 22px 20px;border-top:1px solid var(--line);background:var(--panel)}
+ .word-card .ask-form{margin:0}
+ .chat-empty{height:100%;display:flex;flex-direction:column;gap:15px;align-items:center;justify-content:center;text-align:center;color:var(--dim)}
+ .chat-empty svg{color:var(--aqua);box-sizing:content-box;padding:14px;border-radius:50%;background:#1b294a}
+}
+@media(max-width:540px){
+ dialog.word-card{--card-pad:14px}
+ .word-card .dialog-body{padding:16px}
+ .word-card .dialog-top{padding:14px 16px}
+ .word-head{gap:6px}
+ .word-title{column-gap:4px}
+ .word-title h2{font-size:27px}
+ .word-head [data-act=save-detail]{font-size:13px;padding:0 10px;min-height:37px}
+ .word-def p,.word-card .ask-form input{font-size:16px}
+ .card-example h4,.usage-example [lang=ja]{font-size:17px;line-height:2.15}
+ .relation{grid-template-columns:52px minmax(0,1fr) minmax(0,1.35fr) 36px;gap:8px;font-size:14px}
+ .relation>b{padding:3px 6px}
+ .related-word,.inflection .say-term{font-size:17px}
+ .inflection{padding:10px 12px}
+ .pairing>.say-term{font-size:20px}
+}
+@media(max-width:420px){
+ .relation{grid-template-columns:52px minmax(0,1fr) 36px;row-gap:1px;padding:10px 0}
+ .relation>b,.relation>.round{grid-row:1/3}
+ .relation>.round{grid-column:3}
+ .relation>span{grid-column:2}
+ .forms{grid-template-columns:1fr}
+ .inflection{display:grid;grid-template-columns:34% minmax(0,1fr);align-items:center}
+}

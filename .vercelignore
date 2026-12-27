@@ -1,0 +1,16 @@
+.env*
+node_modules/
+.git/
+.vercel/
+.work/
+.voice/
+public/local/
+本机曲库/
+音频/
+LRC/
+*.zip
+*.dat
+*.wav
+*.log
+YouTube-MP3-Portable/
+__pycache__/

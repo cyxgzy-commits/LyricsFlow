@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 350">
+ <defs>
+  <radialGradient id="glow"><stop stop-color="#55d9e3" stop-opacity=".42"/><stop offset="1" stop-color="#55d9e3" stop-opacity="0"/></radialGradient>
+  <mask id="moon"><rect width="350" height="350" fill="white"/><circle cx="88.5" cy="65.5" r="24"/></mask>
+ </defs>
+ <path fill="#101438" d="M0 0h350v350H0z"/>
+ <g fill="#cdd3f6">
+  <path d="M17 36h1.6v1.6H17zm104-12h1.2v1.2H121zM287 15h1.4v1.4H287zM12 71h1.5v1.5H12zm19-1h1.2v1.2H31zm297-12h1.2v1.2H328zM48 55h1v1h-1zM100 162h1.4v1.4H100z"/>
+  <circle cx="173.5" cy="88" r="1.1"/><circle cx="201" cy="87" r="1"/><circle cx="220" cy="97" r=".7"/><circle cx="36" cy="95" r=".84"/>
+  <g opacity=".72"><circle cx="14" cy="111" r="1.1"/><circle cx="21" cy="116.5" r="1.4"/><circle cx="20.5" cy="127.5" r=".8"/><circle cx="34" cy="118" r=".8"/><circle cx="138" cy="25" r=".7"/><circle cx="345" cy="113.5" r="1.4"/><circle cx="251" cy="147" r="1"/><circle cx="290" cy="92" r=".8"/><circle cx="198" cy="87" r=".7"/></g>
+  <g opacity=".36"><circle cx="139" cy="152" r="1.5"/><circle cx="294" cy="157" r="1.4"/><circle cx="243.5" cy="99" r="1.5"/><circle cx="96" cy="90" r="1"/><circle cx="205" cy="75" r="1"/><circle cx="204" cy="88" r="1.2"/></g>
+ </g>
+ <circle cx="77" cy="73.5" r="26.2" mask="url(#moon)" fill="#f7d489"/>
+ <path fill="#181e51" d="M0 219h37v-32h35v46h3v-1h27v-67h41v42h35v56h4V179h44v95h3v-57h35v-23h39v32h47v109H0z"/>
+ <g opacity=".93">
+  <path fill="#f2b43f" d="M116 173h3v5h-3zm7 0h3v5h-3zm7 0h3v5h-3zm-21 10h2.5v4H109zm7 0h2.5v4H116zm14 0h2.5v4H130zm7 0h2.5v4H137zM42 196h2.5v4H42zm0 29h2.5v4H42zm7 10h2.5v4H49zm-7 0h2.5v4H42zM4 228h2.5v4H4zm14 0h2.5v4H18zm14 0h2.5v4H32zm-7 29h2.5v4H25zm7 0h2.5v4H32zm10-13h2.5v4H42zM152 225h2.5v4H152zm35-38h2.5v4H187zm28 0h2.5v4H215zm-14 10h2.5v4H201zm0 19h2.5v4H201zm14 0h2.5v4H215zm-7 19h2.5v4H208zm-21 0h2.5v4H187zm90-32h2.5v4H277zm14 0h2.5v4H291zm-7 19h2.5v4H284zm-14 19h2.5v4H270zm14 10h2.5v4H284zm-14 19h2.5v4H270zm34-38h2.5v4H304zm21 22h2.5v4H325zm14 10h2.5v4H339z"/>
+  <path fill="#5ec8cd" d="M89 241h2.5v4H89zm37 19h2.5v4H126zm14 1h2.5v4H140zm33-26h2.5v4H173zm21 0h2.5v4H194zm21 10h2.5v4H215zm62 14h2.5v4H277zm-7 20h2.5v4H270z"/>
+  <path fill="#a58042" d="M19 237h2.5v4H19zm23-22h2.5v4H42zm21 29h2.5v4H63zm18-3h2.5v4H81zm21 10h2.5v4H102zm50 3h2.5v4H152zm14-39h2.5v4H166zm-7 19h2.5v4H159zm56-28h2.5v4H215zm21 48h2.5v4H236zm19-28h2.5v4H255zm20-23h2.5v4H275zm15 10h2.5v4H290zm28 22h2.5v4H318zm14 30h2.5v4H332z"/>
+ </g>
+ <path fill="#222966" d="M0 263h54v22h4v-38h35v31h47v-22h48v40h6v-25h53v23h5v-44h40v37h58v54H0z"/>
+ <path fill="#f0b446" d="M12 275h2.5v4H12zm7-9h2.5v4H19zm7 0h2.5v4H26zm7 9h2.5v4H33zm7-3h2.5v4H40zm7-1h2.5v4H47zm31-15h2.5v4H78zm72 18h2.5v4H150zm7-10h2.5v4H157zm14 10h2.5v4H171zm21-10h2.5v4H192zm14 20h2.5v4H206zm28 0h2.5v4H234zm21-20h2.5v4H255zm14 0h2.5v4H269zm14 5h2.5v4H283zm42 0h2.5v4H325zM12 319h2.5v4H12zm14-10h2.5v4H26zm7-9h2.5v4H33zm7 10h2.5v4H40zm14 0h2.5v4H54zm14 5h2.5v4H68zm14 0h2.5v4H82zm14 0h2.5v4H96zm27 3h2.5v4H123zm28-11h2.5v4H151zm14 0h2.5v4H165zm14 9h2.5v4H179zm14-9h2.5v4H193zm7 0h2.5v4H200zm14 0h2.5v4H214zm7 11h2.5v4H221zm14-11h2.5v4H235zm7 0h2.5v4H242zm14-10h2.5v4H256zm7 10h2.5v4H263zm14-8h2.5v4H277zm7 10h2.5v4H284zm14 9h2.5v4H298zm14-9h2.5v4H312zm21 0h2.5v4H333z"/>
+ <path fill="#4eacc4" d="M63 254h2.5v4H63zm7 21h2.5v4H70zm7 9h2.5v4H77zm-56 20h2.5v4H21zm-16 15h2.5v4H5zm119-37h2.5v4H124zm84 2h2.5v4H208zm56-6h2.5v4H264zm21 25h2.5v4H285zm13-23h2.5v4H298zm27 43h2.5v4H325z"/>
+ <path fill="#10132e" d="M0 294h350v8H0zM123 248h5v79h-5z"/>
+ <path fill="#ae905a" d="M0 288h350v1.7H0z" opacity=".9"/>
+ <circle cx="126" cy="244" r="36" fill="url(#glow)"/>
+ <rect x="109" y="198" width="34" height="63" rx="8" fill="#0b0e26" stroke="#303978" stroke-width="1.4"/>
+ <circle cx="126" cy="215" r="8" fill="#272d64"/>
+ <circle cx="126" cy="244" r="8" fill="#5ac5cd"/>
+ <path fill="#0b0e27" d="M0 326h350v24H0z"/>
+ <path stroke="#2c304c" stroke-width="4.4" stroke-dasharray="23 12" d="M35 336.5h187"/>
+ <path fill="none" stroke="#949ac9" opacity=".18" stroke-width=".85" d="M28 5l-8 22M57 2l-8 23m19-26-8 23m-8 1-8 23m-26 11-8 23m15-5-8 22m38-39-8 23m35 14-8 23m64-81-8 23m16 34-8 23m65-56-8 23m44 0-8 23m76-61-8 23m20-47-8 23M28 125l-8 23m0 2-8 23m84-44-8 23m26 72-8 23m33-26-8 23m40-7-8 23m66-24-8 23m39-63-8 23m64-31-8 23m38 45-8 23m-23-25-8 23m-68-15-8 23m-132-1-8 23m-58-11-8 23m253 12-8 23m60-34-8 23m-281-30-8 23m323-167-8 23"/>
+</svg>
