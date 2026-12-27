@@ -5,7 +5,7 @@ import {quizToken,buildQuizRequest,runQuiz} from './insea.js'
 import {grammarToken,buildGrammarRequest,runGrammar} from './insea.js'
 
 // Desktop-only capabilities are supplied by the local server, never by a hosted function.
-export function createLanguageApi({desktop=false,isDesktop=()=>false,localStore,serveSync,library,speak,hasPortable,importAudio}={}){
+export function createLanguageApi({desktop=false,hostedAudio=false,isDesktop=()=>false,localStore,serveSync,library,speak,hasPortable,importAudio}={}){
   const {LANGUAGE_API_URL:endpoint, LANGUAGE_API_KEY:key, LANGUAGE_MODEL:model}=process.env
   const enabled=Boolean(endpoint&&key&&model)
   const token=tutorToken(desktop)
@@ -24,7 +24,7 @@ export function createLanguageApi({desktop=false,isDesktop=()=>false,localStore,
     const canTranslate=Boolean(translatorToken&&(!desktop||isDesktop(request)))
     const canQuiz=Boolean(exerciseToken&&(!desktop||isDesktop(request)))
     const canAnalyze=Boolean(analysisToken&&(!desktop||isDesktop(request)))
-    if(route==='/api/features')return json({enabled,lyrics:canFind,translateJa:canTranslate,quiz:canQuiz,grammar:canAnalyze,youtube:isDesktop(request)&&hasPortable(),desktop:isDesktop(request),sync:!!localStore&&isDesktop(request),tutor:insea?'insea':enabled?'language':null})
+    if(route==='/api/features')return json({enabled,lyrics:canFind,translateJa:canTranslate,quiz:canQuiz,grammar:canAnalyze,youtube:hostedAudio||isDesktop(request)&&hasPortable(),desktop:isDesktop(request),sync:!!localStore&&isDesktop(request),tutor:insea?'insea':enabled?'language':null})
     if(route==='/api/sync'||route.startsWith('/api/sync/')){
       if(!localStore||!isDesktop(request))return json({},404)
       return serveSync(localStore,request,response,route)

@@ -44,7 +44,7 @@ let mirror,sharing=false,syncState='starting'
 const saveCache=()=>{try{localStorage.setItem(dbName,JSON.stringify(prefs))}catch{toast('浏览器存储空间不足，进度未保存')}}
 function save(){saveCache();mirror?.preferences()}
 const track=$('#track'),modal=$('#modal'),study=$('#study'),player=$('#player'),collection=$('#collection')
-let translateJa=false,youtubeEnabled=false,quizEnabled=false,grammarEnabled=false
+let translateJa=false,youtubeEnabled=!!cloud,quizEnabled=false,grammarEnabled=false
 let song=demo,songs=[demo],tab='lyrics',page='study',idx=-1,rate=1,repeat=0,session,selected,practice='blank',timer,source,
  textPlaying=false,textPos=0,epoch=0,advanced=false,lyricsEnabled=false,tutorBackend=null,dialogKind='',lastSave=0,holdScroll=0
 const cacheDatabase=objectCache('lyricflow-songs','songs')
@@ -1292,7 +1292,7 @@ const featuresReady=fetch('/api/features').then(r=>r.json()).then(features=>{
  sharing=features.sync===true||sharing
  advanced=features.enabled
  lyricsEnabled=features.lyrics===true
- youtubeEnabled=features.youtube===true
+ youtubeEnabled=!!cloud||features.youtube===true
  quizEnabled=features.quiz===true
   grammarEnabled=features.grammar===true
  translateJa=features.translateJa===true

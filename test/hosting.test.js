@@ -3,7 +3,17 @@ import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {EventEmitter} from 'node:events'
-import handler from '../api/[action].js'
+import handler,{cloudConfig} from '../api/[action].js'
+import {createLanguageApi} from '../api-handler.js'
+
+test('hosted import advertises the dedicated converter independently of desktop tools',async()=>{
+ const api=createLanguageApi({hostedAudio:true})
+ let features
+ await api({method:'GET'},{writeHead(){},end:text=>features=JSON.parse(text)},'/api/features')
+ assert.equal(features.youtube,true)
+ assert.equal(features.desktop,false)
+ assert.equal(features.sync,false)
+})
 
 test('hosted function accepts parsed JSON and loads the Japanese dictionary',async()=>{
  const res=new EventEmitter()
@@ -29,7 +39,8 @@ test('hosted routes keep desktop capabilities private and accept streamed JSON',
  assert.equal(release.version,JSON.parse(readFileSync(new URL('../package.json',import.meta.url))).version)
  assert.ok(['production','preview'].includes(release.environment))
  assert.equal(release.dirty,false)
- for(const field of ['sync','desktop','youtube'])assert.equal(features[field],false)
+ for(const field of ['sync','desktop'])assert.equal(features[field],false)
+ assert.equal(features.youtube,!!cloudConfig(process.env))
  assert.equal(typeof features.grammar,'boolean')
  for(const route of ['library','sync','media','youtube','speak']){
    assert.equal((await fetch(url+route)).status,404)

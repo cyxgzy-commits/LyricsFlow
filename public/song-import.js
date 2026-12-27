@@ -77,14 +77,17 @@ export function showSongImport({modal,openDialog,icon,esc,fmt,language,lyricsEna
      '<small id="url-hint">'+(youtubeEnabled?'仅限本人创作或已获下载授权的音频。':'从链接识别歌名和歌手，下一步选择你有权使用的音频文件。')+'</small>'+
      '<p class="bad" role="alert"></p><div class="import-actions">'+
      '<button type="button" class="link">'+icon('upload',16)+'从本地文件导入</button>'+
-     '<button type="submit" class="primary" disabled>下一步'+icon('arrow-right',17)+'</button></div></form>'
+     '<button type="submit" class="primary" disabled>'+(error?'重试转换':'下一步')+icon('arrow-right',17)+'</button></div></form>'
    const input=$('input'),next=$('.primary'),warning=$('.bad')
    input.value=link
    function validate(){
      next.disabled=!youtubeId(input.value)
      warning.textContent=next.disabled&&input.value.trim()?'请填写单个 YouTube 视频的完整链接。':''
    }
-   input.oninput=validate
+   input.oninput=()=>{
+     if(error){next.innerHTML='下一步'+icon('arrow-right',17);error=''}
+     validate()
+   }
    validate()
    if(error)warning.textContent=error
    $('.link').onclick=importLocal
@@ -110,7 +113,7 @@ export function showSongImport({modal,openDialog,icon,esc,fmt,language,lyricsEna
        if(active(signal))chooseAudio(meta)
        return
      }
-     const track=await downloadAudio(id,signal)
+     const track=await downloadAudio(id,AbortSignal.any([signal,AbortSignal.timeout(260000)]))
      if(!active(signal))return
      $('h3').textContent='正在检查音频'
      const duration=await audioLength(track.file)
@@ -120,7 +123,7 @@ export function showSongImport({modal,openDialog,icon,esc,fmt,language,lyricsEna
    }catch(err){
      if(!active(signal))return
      if(!youtubeEnabled)chooseAudio(null)
-     else enterLink(err instanceof TypeError?'连接失败，请重试或从本地文件导入。':err.message)
+     else enterLink(err.name==='TimeoutError'?'转换超时，请重试。':err instanceof TypeError?'未能连接转换服务，请重试。':err.message)
    }
  }
  function chooseAudio(meta){

@@ -6,6 +6,10 @@
     "api/*.js": {
       "includeFiles": "node_modules/kuromoji/dict/**",
       "maxDuration": 180
+    },
+    "api/youtube.py": {
+      "excludeFiles": "{.work/**,.voice/**,node_modules/**,public/**,test/**,supabase/**,scripts/**}",
+      "maxDuration": 240
     }
   }
 }

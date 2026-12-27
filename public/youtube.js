@@ -1,3 +1,5 @@
+import {apiFetch} from './cloud.js'
+
 // Only the video ID crosses the API boundary. Ignore playlist and tracking parameters.
 export function youtubeId(value){
  if(typeof value!=='string'||value.length>4096)return null
@@ -15,19 +17,22 @@ export function youtubeId(value){
  return id&&/^[a-zA-Z0-9_-]{11}$/.test(id)?id:null
 }
 
-export async function downloadAudio(id,signal){
- const response=await fetch('/api/youtube',{method:'POST',signal,
+export async function downloadAudio(id,signal,send=apiFetch){
+ if(!/^[a-zA-Z0-9_-]{11}$/.test(id))throw Error('无效的视频链接。')
+ const response=await send('/api/youtube',{method:'POST',signal,
    headers:{'Content-Type':'application/json','X-LyricFlow':'1'},
    body:JSON.stringify({url:'https://www.youtube.com/watch?v='+id})})
  if(!response.ok){
    const out=await response.json().catch(()=>({}))
-   throw Error(out.error||'下载失败，请稍后重试或选用本地音频。')
+   const reason={401:'请重新登录后再导入。',403:'当前账号没有导入权限。',404:'转换服务尚未部署。',413:'音频超过导入上限。',504:'转换超时，请重试。'}
+   throw Error(out.error||reason[response.status]||'音频转换失败，请稍后重试。')
  }
  if(response.headers.get('Content-Type')?.split(';')[0]!=='audio/mpeg')throw Error('没有收到 MP3 音频。')
  const {title,artist,language}=JSON.parse(decodeURIComponent(response.headers.get('X-LyricFlow-Track')||'{}'))
  const name=(title||id).replace(/[\\/:*?"<>|\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,100)
  const file=new File([await response.blob()],(name||id)+'.mp3',{type:'audio/mpeg'})
- if(!file.size)throw Error('收到的 MP3 为空，请重新下载。')
+ const expected=Number(response.headers.get('X-LyricFlow-Bytes'))
+ if(!file.size||expected&&expected!==file.size)throw Error('MP3 接收不完整，请重试。')
  return {title:title||id,artist:artist||'',language,file}
 }
 
@@ -36,10 +41,11 @@ export function trackDetails({title,artist,language},fallback='ja'){
  // common Artist - Title and Artist「Title」 forms without dropping version names.
  artist=artist.replace(/\s*(?:-\s*Topic|Official(?: YouTube)? Channel)$/i,'').trim()
  title=title.replace(/\s*[(（【\[]\s*(?:official\s+)?(?:music video|audio|video|mv|lyric[s]? video|公式MV|公式音源)\s*[)）】\]]\s*$/i,'').trim()
- const pair=title.match(/^(.+?)\s*[「『](.+?)[」』]\s*(?:MV|Music Video)?$/i)||
-   title.match(/^(.+?)\s+[-–—]\s+(.+)$/)
+ title=title.replace(/^\s*[\[【(（]\s*(?:full|フル|fullフル|フルバージョン|公式|mv|official)[^\]】)）]*[\]】)）]\s*/i,'')
+ const quoted=title.match(/^(.+?)\s*[「『](.+?)[」』]\s*(?:(?:Official\s+)?(?:MV|Music Video|Audio|Video)(?:\s*[／/|｜(（].*)?)?$/i)
+ const pair=quoted||title.match(/^(.+?)(?:\s+[-–—]\s*|\s*[-–—]\s+)(.+)$/)
  if(pair){
-   const a=pair[1].trim(),b=pair[2].trim()
+   const a=pair[1].trim(),b=pair[2].replace(/\s*(?:[\[【(（]?\s*(?:cover(?:ed)?(?:\s+by\b.*)?|カバー)(?:[\]】)）]|\s*[(（【\[].*)?)\s*$/i,'').trim()||pair[2].trim()
    if(artist&&b.toLowerCase()===artist.toLowerCase())title=a
    else if(!artist||a.toLowerCase()===artist.toLowerCase()||!/^(.+?)(?:\s+version|\s+mix)$|^(?:live|remix|instrumental)$/i.test(b)){
      artist=a;title=b

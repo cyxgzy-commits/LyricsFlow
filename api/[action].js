@@ -1,7 +1,8 @@
 import {createLanguageApi} from '../api-handler.js'
 import {releaseInfo} from '../version.js'
 
-const language=createLanguageApi()
+// The dedicated Python function handles /api/youtube on Vercel.
+const language=createLanguageApi({hostedAudio:!!cloudConfig(process.env)})
 const routes=new Set(['features','readings','translate','tutor','lesson','lyrics','quiz','grammar','video'])
 
 // Only a publishable key may be returned to browsers. Never fall back to an admin key.

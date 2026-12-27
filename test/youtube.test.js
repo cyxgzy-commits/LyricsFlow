@@ -12,12 +12,20 @@ import {generateLyrics,timedLyrics} from '../public/song-import.js'
 const id='Ab1-Xy_2345',url='https://youtu.be/'+id
 
 test('guided import extracts editable song information and prefers declared language',()=>{
+ assert.deepEqual(trackDetails({title:'[Fullフル] Back Number -オールドファッションcover (TBS系 金曜ドラマ「大恋愛」主題歌)',artist:'SIN_music'}),
+   {title:'オールドファッション',artist:'Back Number',lang:'ja'})
  assert.deepEqual(trackDetails({title:'春子「旅」 (Official Music Video)',artist:'配信チャンネル'}),
    {title:'旅',artist:'春子',lang:'ja'})
  assert.deepEqual(trackDetails({title:'Singer - Song',artist:'Singer - Topic',language:'ja-JP'}),
    {title:'Song',artist:'Singer',lang:'ja'})
  assert.deepEqual(trackDetails({title:'Song',artist:'Singer - Topic'}),
    {title:'Song',artist:'Singer',lang:'en'})
+})
+test('guided import rejects truncated streams, invalid IDs and account failures',async()=>{
+ const request=async()=>new Response('abc',{headers:{'Content-Type':'audio/mpeg','X-LyricFlow-Bytes':'800'}})
+ await assert.rejects(downloadAudio(id,undefined,request),/不完整/)
+ await assert.rejects(downloadAudio('invalid',undefined,request),/无效/)
+ await assert.rejects(downloadAudio(id,undefined,async()=>new Response('',{status:401})),/登录/)
 })
 test('guided import needs a complete LRC within the audio and flags mismatched versions',()=>{
  for(const lyrics of ['','文本','[00:00]海\n空','[00:00]海\n[00:10]空']){

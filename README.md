@@ -67,7 +67,9 @@ Generate one square, full-bleed original Japanese indie nighttime pop single ill
 
 ## 导入 YouTube 音频（可选）
 
-网页版和桌面版共用链接导入向导。没有桌面转换工具时，通过登录保护的 `/api/video` 使用 YouTube oEmbed 读取公开标题和作者，再选择有权使用的音频，生成或上传 LRC。Vercel 不执行 Windows 转换工具。也可以直接选「从本地文件导入」。
+网页版和桌面版共用链接导入向导，仅用于自己的录制或有权下载、转换的公开音频。网页版调用独立的 `api/youtube.py`，使用登录账号校验学习权限，按请求在临时目录转换并流式返回 MP3。依赖由 Vercel 按 `requirements.txt` 安装，无需在手机或电脑安装 Python。单个视频限 60 分钟，输入上限 100 MB，输出上限 50 MB。需要登录、直播或受限的视频不支持转换。也可以选择「从本地文件导入」。
+
+云端转换测试可在隔离环境中安装 `requirements.txt` 及 `httpx` 后运行 `python -m unittest discover -s test -p test_hosted_audio.py`。测试使用静音，不访问视频服务。
 
 只用于本人创作、公共领域或明确获准下载和转换的音频。在 Windows x64 上，将原版 `YouTube-MP3-Portable.zip` 放在 `server.js` 旁，照常启动 LyricFlow。无需手动解压、运行 `Start.cmd`、安装 Python 或另开服务。请只使用可信来源的便携包，当前适配器会核对这一版的 SHA-256，再调用包内工具。
 
