@@ -9,6 +9,7 @@ public/local/
 音频/
 LRC/
 *.zip
+*.lfbackup
 *.dat
 *.wav
 *.log

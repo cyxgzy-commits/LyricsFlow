@@ -14,6 +14,7 @@ LRC/
 .DS_Store
 Thumbs.db
 *.zip
+*.lfbackup
 YouTube-MP3-Portable/
 .vercel/
 __pycache__/

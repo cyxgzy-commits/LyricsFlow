@@ -1,4 +1,7 @@
 import http from 'node:http'
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
+import {releaseInfo} from './version.js'
 import {createReadStream} from 'node:fs'
 import {stat} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
@@ -14,6 +17,14 @@ const host = process.env.HOST || '127.0.0.1'
 const desktop=['127.0.0.1','localhost','::1'].includes(host)
 const isDesktop=req=>desktop&&['127.0.0.1','localhost'].includes((req.headers.host||'').split(':')[0])&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
 const importAudio=createImporter()
+const run=promisify(execFile)
+async function localVersion(){
+  const git=async args=>(await run('git',args,{cwd:root,windowsHide:true,timeout:3500})).stdout.trim()
+  try{
+    const [sha,changes]=await Promise.all([git(['rev-parse','HEAD']),git(['--no-optional-locks','status','--porcelain'])])
+    return releaseInfo('local',sha,!!changes)
+  }catch{return releaseInfo('local','')}
+}
 let localStore,serveSync
 if(desktop){
   try{
@@ -28,6 +39,10 @@ const language=createLanguageApi({desktop,isDesktop,localStore,serveSync,library
 const server=http.createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,'http://localhost')
+    if(url.pathname==='/api/version'&&isDesktop(req)&&req.method==='GET'){
+      res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
+      return res.end(JSON.stringify(await localVersion()))
+    }
     const audioRequest=url.pathname==='/api/media'
     if(url.pathname.startsWith('/api/')&&!audioRequest)return await language(req,res,url.pathname)
     if(!['GET','HEAD'].includes(req.method)){res.writeHead(405).end();return}

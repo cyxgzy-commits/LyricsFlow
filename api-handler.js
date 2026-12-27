@@ -48,6 +48,19 @@ export function createLanguageApi({desktop=false,isDesktop=()=>false,localStore,
       body=JSON.parse(data)
     }catch{return json({},400)}
     if(!body||typeof body!=='object'||Array.isArray(body))return json({},400)
+    if(route==='/api/video'){
+      if(typeof body.id!=='string'||!/^[\w-]{11}$/.test(body.id))return json({},400)
+      const video='https://www.youtube.com/watch?v='+body.id
+      try{
+        const meta=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(video),{
+          redirect:'error',signal:AbortSignal.timeout(8000)
+        })
+        if(!meta.ok)return json({},404)
+        const {title,author_name}=await meta.json()
+        if(typeof title!=='string'||!title.trim())return json({},404)
+        return json({title:title.slice(0,500),artist:typeof author_name==='string'?author_name.slice(0,120):''})
+      }catch{return json({},502)}
+    }
     if(route==='/api/grammar'){
       if(!canAnalyze)return json({error:'未配置日语语法解析服务。'},503)
       const payload=buildGrammarRequest(body)

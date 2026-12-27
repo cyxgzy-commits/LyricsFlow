@@ -2,6 +2,7 @@ import {downloadAudio,trackDetails,youtubeId} from './youtube.js'
 import {inspectLyrics,requestLyrics} from './lyrics-finder.js'
 import {languages} from './course.js'
 import {waitingCard} from './waiting.js'
+import {apiFetch} from './cloud.js'
 
 export function timedLyrics(result,duration,lang){
  if(!result.lyrics?.trim())throw Error(result.message||'没找到歌词，请补充专辑或版本信息再试。')
@@ -52,7 +53,7 @@ function recordPlayer(){
  return '<div class="vinyl-player" aria-hidden="true"><div>'+bars+'</div><span></span><div>'+bars+'</div></div>'
 }
 
-export function showSongImport({modal,openDialog,icon,esc,fmt,language,lyricsEnabled,audioLength,importLocal,saveLesson}){
+export function showSongImport({modal,openDialog,icon,esc,fmt,language,lyricsEnabled,youtubeEnabled,audioLength,importLocal,saveLesson}){
  openDialog('import','导入歌曲','<div class="song-import"></div>',true)
  const root=modal.querySelector('.song-import')
  const $=selector=>root.querySelector(selector)
@@ -73,7 +74,7 @@ export function showSongImport({modal,openDialog,icon,esc,fmt,language,lyricsEna
    root.innerHTML='<form class="import-url">'+
      '<label for="song-url"><span class="video-logo" aria-hidden="true"></span>YouTube 链接</label>'+
      '<input id="song-url" name="video" inputmode="url" maxlength="4096" autocomplete="off" spellcheck="false" required placeholder="粘贴 YouTube 视频链接" aria-describedby="url-hint">'+
-     '<small id="url-hint">仅限本人创作或已获下载授权的音频。</small>'+
+     '<small id="url-hint">'+(youtubeEnabled?'仅限本人创作或已获下载授权的音频。':'从链接识别歌名和歌手，下一步选择你有权使用的音频文件。')+'</small>'+
      '<p class="bad" role="alert"></p><div class="import-actions">'+
      '<button type="button" class="link">'+icon('upload',16)+'从本地文件导入</button>'+
      '<button type="submit" class="primary" disabled>下一步'+icon('arrow-right',17)+'</button></div></form>'
@@ -99,10 +100,16 @@ export function showSongImport({modal,openDialog,icon,esc,fmt,language,lyricsEna
  async function prepare(id){
    const signal=start()
    root.innerHTML='<div class="preparing"><div role="status">'+recordPlayer()+
-     '<h3>正在解析链接并下载 MP3</h3><p>音频就绪后，将自动填写歌曲信息。</p></div>'+
-     '<button type="button" class="cancel-download">'+icon('circle-x',18)+'取消下载</button></div>'
+     '<h3>'+(youtubeEnabled?'正在解析链接并下载 MP3':'正在识别歌曲信息')+'</h3><p>将自动填写歌名、歌手和学习语言。</p></div>'+
+     '<button type="button" class="cancel-download">'+icon('circle-x',18)+(youtubeEnabled?'取消下载':'取消识别')+'</button></div>'
    $('button').onclick=()=>enterLink()
    try{
+     if(!youtubeEnabled){
+       const response=await apiFetch('/api/video',{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+       const meta=response.ok?await response.json():null
+       if(active(signal))chooseAudio(meta)
+       return
+     }
      const track=await downloadAudio(id,signal)
      if(!active(signal))return
      $('h3').textContent='正在检查音频'
@@ -111,14 +118,39 @@ export function showSongImport({modal,openDialog,icon,esc,fmt,language,lyricsEna
      if(!Number.isFinite(duration)||duration<=0)throw Error('音频时长无效，请重新下载。')
      details(track,duration)
    }catch(err){
-     if(active(signal))enterLink(err instanceof TypeError?'连接失败，请重试或从本地文件导入。':err.message)
+     if(!active(signal))return
+     if(!youtubeEnabled)chooseAudio(null)
+     else enterLink(err instanceof TypeError?'连接失败，请重试或从本地文件导入。':err.message)
+   }
+ }
+ function chooseAudio(meta){
+   const fields=meta&&trackDetails(meta,language)
+   root.innerHTML='<div class="import-file"><div class="track-ready"><span>'+icon('file-audio-2',18)+'选择音频</span>'+
+     '<button class="link change-url" type="button">更换链接</button></div>'+
+     '<p></p><label>本地音频<input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg"></label>'+
+     '<small>选择这首歌的音频后，即可核对信息并生成同步歌词。</small><p class="bad" role="alert"></p></div>'
+   $('p').textContent=fields?[fields.title,fields.artist].filter(Boolean).join(' · '):'链接信息暂时无法读取，将使用文件名，你可以手动修改。'
+   $('.change-url').onclick=()=>enterLink()
+   const input=$('input')
+   input.onchange=async()=>{
+     const file=input.files[0]
+     if(!file)return
+     const signal=start()
+     input.disabled=true
+     try{
+       const duration=await audioLength(file)
+       const data=meta||{title:file.name.replace(/\.\w+$/,''),artist:''}
+       if(active(signal))details({...data,file},duration)
+     }catch(err){
+       if(active(signal)){input.disabled=false;input.value='';$('.bad').textContent=err.message}
+     }
    }
  }
  function details(track,duration){
    const meta=trackDetails(track,language)
    const options=Object.entries(languages).map(([code,l])=>'<option value="'+code+'">'+esc(l.name)+'</option>').join('')
    root.innerHTML='<form class="import-details">'+
-     '<div class="track-ready"><span>'+icon('circle-check',18)+'MP3 已就绪 <small>'+fmt(duration)+'</small></span>'+
+     '<div class="track-ready"><span>'+icon('circle-check',18)+(youtubeEnabled?'MP3':'音频')+' 已就绪 <small>'+fmt(duration)+'</small></span>'+
      '<button class="link change-url" type="button">更换链接</button></div>'+
      '<label>歌名<input name="title" required maxlength="250" placeholder="歌曲名称"></label>'+
      '<div class="track-fields"><label>歌手<input name="artist" maxlength="120" placeholder="歌手名称"></label>'+
@@ -144,7 +176,7 @@ export function showSongImport({modal,openDialog,icon,esc,fmt,language,lyricsEna
        (lyricsEnabled?'<button type="button" class="soft generate">'+icon(ready?'refresh-cw':'sparkles',16)+(ready?'重新生成':'生成歌词')+'</button>':'')+'</div>'+
        (ready?'<details><summary>预览歌词 · '+ready.rows.length+' 句</summary>'+
          ready.rows.slice(0,3).map(row=>'<p><small>'+fmt(row.time)+'</small>'+esc(row.text)+'</p>').join('')+'</details>':'')+
-       (!lyricsEnabled||warning.textContent?'<label class="link">'+icon('upload',15)+'选择 LRC 文件<input type="file" accept=".lrc" hidden></label>':'')
+       '<label class="link">'+icon('upload',15)+'选择 LRC 文件<input type="file" accept=".lrc" hidden></label>'
      const generate=$('.generate')
      if(generate){
        generate.disabled=!valid()

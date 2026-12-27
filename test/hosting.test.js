@@ -25,6 +25,10 @@ test('hosted routes keep desktop capabilities private and accept streamed JSON',
  t.after(()=>server.close())
  const url='http://127.0.0.1:'+server.address().port+'/api/'
  const features=await (await fetch(url+'features')).json()
+ const release=await (await fetch(url+'version')).json()
+ assert.equal(release.version,JSON.parse(readFileSync(new URL('../package.json',import.meta.url))).version)
+ assert.ok(['production','preview'].includes(release.environment))
+ assert.equal(release.dirty,false)
  for(const field of ['sync','desktop','youtube'])assert.equal(features[field],false)
  assert.equal(typeof features.grammar,'boolean')
  for(const route of ['library','sync','media','youtube','speak']){

@@ -1,7 +1,8 @@
 import {createLanguageApi} from '../api-handler.js'
+import {releaseInfo} from '../version.js'
 
 const language=createLanguageApi()
-const routes=new Set(['features','readings','translate','tutor','lesson','lyrics','quiz','grammar'])
+const routes=new Set(['features','readings','translate','tutor','lesson','lyrics','quiz','grammar','video'])
 
 // Only a publishable key may be returned to browsers. Never fall back to an admin key.
 export function cloudConfig(env){
@@ -33,6 +34,7 @@ export default async function handler(request,response){
       response.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'})
       response.end(JSON.stringify(data))
     }
+    if(action==='version')return reply(200,releaseInfo(process.env.VERCEL_ENV==='preview'?'preview':'production',process.env.VERCEL_GIT_COMMIT_SHA))
     if(action==='cloud')return reply(200,config||{})
     if(!routes.has(action)){
       response.writeHead(404,{'Content-Type':'application/json'})

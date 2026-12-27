@@ -35,10 +35,13 @@
     </section>
     <section id="collection" class="panel" hidden></section>
   </main>
+  <footer id="release" aria-label="应用版本">LyricFlow</footer>
   <audio id="track" preload="metadata"></audio>
   <dialog id="modal" aria-labelledby="dialog-title"></dialog>
   <div id="snack" role="status" hidden></div>
   <script type="module">
+    import {showRelease} from './release.js'
+    showRelease()
     const startup=document.getElementById('startup')
     const retry=startup.querySelector('button')
     retry.onclick=()=>location.reload()

@@ -59,7 +59,15 @@ Generate one square, full-bleed original Japanese indie nighttime pop single ill
 
 建议用 Node.js 22.13 或以上版本，以使用内置 SQLite 本机同步。若 Node.js 20 等环境无法打开数据库，会退回单浏览器模式。当前工作区已经安装分词词典，可以直接运行 `node server.js`。Windows 也可双击 `Start-LyricFlow.cmd`，保持窗口打开，然后访问 [本地页面](http://localhost:3000)。
 
+## 版本和本机曲库迁移
+
+页面底部显示软件版本、运行环境和 Git 提交短码。桌面版检测到未提交文件时会额外标注，预览部署和生产部署分别标为「预览」和「线上」。
+
+从使用过的本机浏览器打开「学习偏好 → 曲库迁移」，导出自己的 `.lfbackup` 文件。在网页版登录目标账号，进入同一页面，选择备份并核对清单，再点「导入当前账号」。备份包含本机曲库、音频文件夹里的 MP3 和当前浏览器缓存的解析及练习，文件未加密，请妥善保管。云端会先回读校验音频，再补充缺少的记录，保留现有版本和删除记录。单个音频上限为 50 MB。
+
 ## 导入 YouTube 音频（可选）
+
+网页版和桌面版共用链接导入向导。没有桌面转换工具时，通过登录保护的 `/api/video` 使用 YouTube oEmbed 读取公开标题和作者，再选择有权使用的音频，生成或上传 LRC。Vercel 不执行 Windows 转换工具。也可以直接选「从本地文件导入」。
 
 只用于本人创作、公共领域或明确获准下载和转换的音频。在 Windows x64 上，将原版 `YouTube-MP3-Portable.zip` 放在 `server.js` 旁，照常启动 LyricFlow。无需手动解压、运行 `Start.cmd`、安装 Python 或另开服务。请只使用可信来源的便携包，当前适配器会核对这一版的 SHA-256，再调用包内工具。
 

@@ -9,6 +9,7 @@ import {addMeaning,languageOf,isEnglishText} from './meanings.js'
 import {mobileLyrics} from './lyric-pages.js'
 import {finderMarkup,attachFinder} from './lyrics-finder.js'
 import {audioPicker,bindAudioPicker} from './youtube.js'
+import {audioLength} from './audio-length.js'
 import {showSongImport} from './song-import.js'
 import {gradeChoices} from './quiz.js'
 import {createQuizRounds,availableItems,lyricsChanged} from './quiz-rounds.js'
@@ -362,6 +363,10 @@ function renderStudy(){
  }:null
  study.innerHTML='<div class="tabs">'+buttons(tabs,tab,'tab')+'</div><div class="body '+tab+'"></div>'
  const content=$('.body')
+ if(song.audioOnly){
+   content.innerHTML='<div class="empty"><p>这首歌只有音频。添加歌词后即可开始学习。</p><button class="soft" data-act="edit">添加歌词</button></div>'
+   return
+ }
  if(tab==='lyrics'){
    const missing=translateJa&&song.lang==='ja'&&song.lines.some(needsChinese)
    if(missing&&prefs.zh)autoTranslate(song)
@@ -956,8 +961,8 @@ function attachAudio(){
  }
 }
 function importSong(preset){
- if(preset==='import'&&youtubeEnabled){
-   showSongImport({modal,openDialog,icon,esc,fmt,language:prefs.lang,lyricsEnabled,audioLength,
+ if(preset==='import'){
+   showSongImport({modal,openDialog,icon,esc,fmt,language:prefs.lang,lyricsEnabled,youtubeEnabled,audioLength,
      importLocal:()=>importSong('local'),saveLesson})
    return
  }
@@ -971,7 +976,7 @@ function importSong(preset){
  (old?.file?'<small>未选择新音频时保留原音频</small>':'')+
  (lyricsEnabled?finderMarkup(icon):'')+
  '<div class="input-caption">歌词 <label class="link">'+icon('upload',15)+'读取 LRC / TXT<input type="file" name="lyricsFile" hidden accept=".lrc,.txt"></label></div>'+
- '<textarea name="lyrics" rows="5" aria-label="歌词正文" required maxlength="'+lyricLimit+'" placeholder="'+esc(languages[which].placeholder)+'">'+esc(old?(untimed(old)?plainText(old):asLrc(old)):'')+'</textarea>'+
+ '<textarea name="lyrics" rows="5" aria-label="歌词正文" required maxlength="'+lyricLimit+'" placeholder="'+esc(languages[which].placeholder)+'">'+esc(old&&!old.audioOnly?(untimed(old)?plainText(old):asLrc(old)):'')+'</textarea>'+
  (advanced?'<label class="consent"><input name="ai" type="checkbox"> 将歌词发给已配置的语言服务，生成中文翻译、讲解和词卡</label>':'')+
  '<p class="bad" id="error"></p><button class="primary" type="submit">'+(old?'保存修改':'开始学习')+'</button></form>',true)
  const f=$('#upload-form'),getFile=bindAudioPicker(f,audioLength),picker=$('.audio-source',f)
@@ -1025,17 +1030,6 @@ async function saveLesson({old,file,duration,title,lang,artist,lyrics,ai,signal,
  close();mount(s)
  if(translateJa&&lang==='ja'&&lines.some(needsChinese))toast('已导入歌词，部分句子尚无译文，可在歌曲选项中补全中文翻译')
  else if(estimated&&file)toast('已按时长分配歌词，可在播放器中校准')
-}
-function audioLength(file){
- if(cloud&&file?.size>50*1024*1024)return Promise.reject(Error("云端同步支持最大 50 MB 的音频，请选择较小的文件。"))
- return new Promise((ok,fail)=>{
-   const audio=new Audio(),local=typeof file!=='string',url=local?URL.createObjectURL(file):file
-   const release=()=>{if(local)URL.revokeObjectURL(url)}
-   audio.preload='metadata'
-   audio.onloadedmetadata=()=>{release();if(Number.isFinite(audio.duration)&&audio.duration>0)ok(audio.duration);else fail(Error('音频时长无效'))}
-   audio.onerror=()=>{release();fail(Error('无法读取该音频，请改用 MP3 或 WAV 文件'))}
-   audio.src=url
- })
 }
 function calibrate(){
  if(!realAudio()||isDemo())return
@@ -1137,7 +1131,7 @@ async function action(el){
    openDialog('prefs','学习偏好','<div class="settings">'+switcher('kana','汉字标注假名')+switcher('zh','显示中文翻译')+switcher('follow','播放时自动跟随')+
      '<button class="toggle" data-act="font">歌词字号<span>'+({.87:'小',1:'标准',1.2:'大',1.4:'特大'})[prefs.font]+icon('chevron-right',16)+'</span></button>'+
      '<div class="mastery-setting"><span>随堂练习掌握条件<small>跨歌曲累计，下轮生效</small></span><select aria-label="随堂练习掌握条件">'+limits+'</select></div>'+
-     (translateJa?switcher('autoCard','打开详解时自动发送当前日语词给 InSea 补全词卡'):'')+'</div><p class="small">'+(cloud?'云端自动同步歌曲、词卡和学习记录。此设备会保留账号专属缓存。':sharing?'本机曲库会自动同步不同浏览器中的歌曲、分组、学习进度、生词、错题和追问记录。':'当前仅保存在此浏览器中。')+'</p>'+(cloud?'<button class="soft" data-act="signout">退出登录</button>':''))
+     (translateJa?switcher('autoCard','打开详解时自动发送当前日语词给 InSea 补全词卡'):'')+'</div><p class="small">'+(cloud?'云端自动同步歌曲、词卡和学习记录。此设备会保留账号专属缓存。':sharing?'本机曲库会自动同步不同浏览器中的歌曲、分组、学习进度、生词、错题和追问记录。':'当前仅保存在此浏览器中。')+'</p>'+(cloud||sharing?'<a class="link" href="transfer.html">曲库迁移</a>':'')+(cloud?'<button class="soft" data-act="signout">退出登录</button>':''))
    $('.mastery-setting select',modal).onchange=e=>{prefs.mastery=Number(e.target.value);save()}
    break
  }

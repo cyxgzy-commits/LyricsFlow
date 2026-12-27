@@ -390,7 +390,7 @@ html,body{overscroll-behavior-y:none}
  :root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
  html,body{height:100%;height:100dvh;min-height:0;overflow:hidden}
  body{padding-top:var(--safe-top);padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
- main.shell{height:calc(100% - var(--top) - 1px - var(--safe-bottom));min-height:0;grid-template-rows:auto minmax(0,1fr)}
+ main.shell{height:calc(100% - var(--top) - 21px - var(--safe-bottom));min-height:0;grid-template-rows:auto minmax(0,1fr)}
  #study,#collection{min-height:0;height:auto;align-self:stretch;margin-block:0}
  .body,.scroll,.drill,.dialog-body{min-height:0}
  .lines,.scroll,.drill,.dialog-body{overscroll-behavior-y:none}

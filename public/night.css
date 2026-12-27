@@ -9,6 +9,13 @@
  --played:#f7b63a
 }
 body{font-family:var(--ui)}
+#release{font:12px/20px var(--ui);letter-spacing:.02em;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+@media(min-width:801px) and (min-height:521px),(min-width:801px) and (pointer:fine){
+ #release{margin-top:calc(4px - var(--pad));line-height:max(24px,calc(var(--pad) - 4px))}
+}
+@media(max-width:800px),(max-height:520px) and (pointer:coarse){
+ #release{font-size:11px;margin-top:-2px}
+}
 button{touch-action:manipulation}
 .brand{line-height:1;font-family:Georgia,"Shippori Mincho",serif}
 .brand img,.album,.import{box-shadow:none;filter:none}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>曲库迁移 · LyricFlow</title>
+  <link rel="icon" href="assets/flow.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="night.css">
+  <style>
+    html,body{height:auto;overflow:auto}
+    .transfer{max-width:640px;margin:5vh auto;padding:0 18px}
+    .transfer a{color:var(--aqua);text-decoration:none}
+    .transfer section{background:var(--panel);border:1px solid var(--line);border-radius:20px;margin:22px 0;padding:clamp(16px,5vw,32px)}
+    .transfer h1{font-size:24px;margin:0}
+    .transfer p{color:var(--light);line-height:1.8;overflow-wrap:anywhere}
+    .transfer .info{color:var(--muted);font-size:14px}
+    .transfer #status{color:var(--aqua)}
+    .transfer #status.error{color:#ff9eaa}
+    .transfer li{list-style:none;display:flex;gap:10px;justify-content:space-between;padding-block:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+    .transfer ul{padding:0;margin:0}
+    .transfer li span{flex:none;font-size:13px;color:var(--light)}
+    .transfer input[type=file]{max-width:100%}
+    .transfer button{width:100%;margin-top:10px}
+    .transfer #release{margin-top:0}
+  </style>
+</head>
+<body>
+  <div class="transfer">
+    <a href="./">← 返回 LyricFlow</a>
+    <section>
+      <h1>曲库迁移</h1>
+      <p class="info" id="instructions"></p>
+      <input type="file" aria-label="选择曲库备份" id="file" accept=".lfbackup" hidden>
+      <p role="status" id="status">正在检查曲库…</p>
+      <ul></ul>
+      <p id="summary"></p>
+      <button class="primary" id="go" hidden></button>
+      <p class="info" id="result"></p>
+    </section>
+    <footer id="release" aria-label="应用版本">LyricFlow</footer>
+  </div>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <script type="module" src="transfer.js"></script>
+</body>
+</html>

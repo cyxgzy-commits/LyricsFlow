@@ -13,6 +13,10 @@
 .import-url .link:hover{color:var(--aqua)}
 .import-url .primary{min-width:118px}
 .song-import .import-details{gap:18px}
+.import-file{display:grid;gap:14px;overflow-wrap:anywhere}
+.import-file p{margin:0}
+.import-file small{color:var(--muted)}
+.song-import .import-lrc>label.link{display:inline-flex;margin-top:10px;cursor:pointer}
 .track-fields{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(114px,1fr);gap:12px}
 .track-fields label{min-width:0}
 .track-ready{font-size:14px;font-weight:600;color:#72dbbd}
